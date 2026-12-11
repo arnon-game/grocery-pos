@@ -106,6 +106,15 @@ dialog h3{margin:0;font-size:22px}
 .fg label,.f label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .acts .del{margin-inline-end:auto;color:var(--redk);border-color:transparent}
+.btn.scan{display:inline-flex;align-items:center;gap:6px}
+.cw{display:flex;gap:6px}.cw .btn{flex:none;padding:8px 10px;display:grid;place-items:center}
+.sc{padding:20px;display:grid;gap:12px}
+#reader{width:100%;min-height:60px;border-radius:14px;overflow:hidden;background:#000}
+#reader:empty{display:none}
+#reader video{width:100%!important;display:block}
+#sMsg{margin:0;font-weight:600;text-align:center}
+#sNew{text-align:center}
+#sPhotoL{display:inline-flex;align-items:center}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
 #toast.on{opacity:1}
 #note{display:none;background:var(--yel);color:#1d1512;padding:8px 16px;text-align:center;font-size:14px}
@@ -140,6 +149,7 @@ dialog h3{margin:0;font-size:22px}
   <div>
    <div class="bar">
     <input type="search" id="q" placeholder="ค้นหาสินค้า หรือยิงบาร์โค้ดแล้วกด Enter" autocomplete="off">
+    <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>สแกน</button>
    </div>
    <div class="chips" id="cats"></div>
    <div class="grid" id="grid"><p class="empty">กำลังโหลดสินค้า…</p></div>
@@ -192,7 +202,7 @@ dialog h3{margin:0;font-size:22px}
   <label>คงเหลือ<input type="number" name="stock" step="1" inputmode="numeric" value="0"></label>
   <label>เตือนเมื่อเหลือไม่เกิน<input type="number" name="min" min="0" step="1" inputmode="numeric" value="5"></label>
   <label>หมวด<input type="text" name="cat" list="catList" maxlength="30" placeholder="เช่น เครื่องดื่ม"></label>
-  <label>บาร์โค้ด<input type="text" name="code" maxlength="40" inputmode="numeric" placeholder="ไม่ใส่ก็ได้"></label>
+  <label>บาร์โค้ด<span class="cw"><input type="text" name="code" maxlength="40" inputmode="numeric" placeholder="ไม่ใส่ก็ได้"><button type="button" class="btn" id="scanForm" aria-label="สแกนบาร์โค้ด"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></button></span></label>
  </div>
  <datalist id="catList"></datalist>
  <div class="acts"><button type="button" class="btn del" id="pDel" hidden>ลบสินค้า</button><button type="button" class="btn" id="pCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
@@ -211,6 +221,13 @@ dialog h3{margin:0;font-size:22px}
  <div class="acts"><button type="button" class="btn" id="nCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
 </form></dialog>
 
+<dialog id="sdlg"><div class="sc">
+ <h3>สแกนบาร์โค้ด</h3>
+ <div id="reader"></div>
+ <p id="sMsg">กำลังเปิดกล้อง…</p>
+ <div id="sNew" hidden><button class="btn pri" id="sAdd">+ เพิ่มเป็นสินค้าใหม่</button></div>
+ <div class="acts"><label class="btn" id="sPhotoL">ถ่ายรูปบาร์โค้ด<input type="file" accept="image/*" capture="environment" id="sPhoto" hidden></label><button class="btn pri" id="sClose">เสร็จ</button></div>
+</div></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -377,6 +394,40 @@ $('#bills').onclick=async e=>{const b=e.target.closest('button[data-void]');if(!
 
 function renderAll(){renderCats();renderGrid();renderCart();renderStock();if($('#sum').classList.contains('on'))renderSum(false)}
 function refreshLocalSales(){todaySales=Object.entries(memo.sales[dayKey(new Date())]||{}).map(([id,s])=>({...s,_id:id}))}
+
+
+// ---------- camera barcode scan ----------
+const LIVE=!window.claude&&!!navigator.mediaDevices?.getUserMedia;
+let scanner=null,scanTarget='sell',lastCode='',lastAt=0,newCode='';
+const sdlg=$('#sdlg'),sMsg=t=>{$('#sMsg').textContent=t};
+const loadLib=()=>window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';x.onload=ok;x.onerror=no;document.head.append(x)});
+const mkScanner=()=>{if(scanner)return scanner;const F=Html5QrcodeSupportedFormats;
+ scanner=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE],experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});return scanner};
+function onCode(code){code=String(code).trim();if(!code)return;const now=Date.now();
+ if(code===lastCode&&now-lastAt<2000)return;lastCode=code;lastAt=now;
+ if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+ if(scanTarget==='form'){pf.elements.code.value=code;closeScan();toast('ใส่บาร์โค้ดแล้ว');return}
+ const hit=list().find(p=>p.code===code);
+ $('#sNew').hidden=!!hit;
+ if(hit){add(hit.id,1);sMsg(`เพิ่ม ${hit.name} แล้ว · ตะกร้ารวม ${fmt(cartTotal())}`);newCode=''}
+ else{newCode=code;sMsg(`ไม่พบสินค้ารหัส ${code}`)}
+}
+async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;
+ sMsg(LIVE?'กำลังเปิดกล้อง…':'กด “ถ่ายรูปบาร์โค้ด” แล้วถ่ายให้เห็นแถบชัด ๆ');sdlg.showModal();
+ try{await loadLib()}catch(e){sMsg('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');return}
+ mkScanner();if(!LIVE)return;
+ try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.6,w*.45))}),aspectRatio:1.333},onCode,()=>{});
+  sMsg(target==='form'?'ส่องบาร์โค้ดของสินค้า':'ส่องบาร์โค้ดทีละชิ้น ของจะเข้าตะกร้าเอง')}
+ catch(e){sMsg('เปิดกล้องไม่ได้ (ต้องอนุญาตให้ใช้กล้อง) ใช้ปุ่ม “ถ่ายรูปบาร์โค้ด” แทนได้')}}
+async function closeScan(){try{if(scanner?.isScanning)await scanner.stop();scanner?.clear?.()}catch(e){}if(sdlg.open)sdlg.close()}
+$('#scanSell').onclick=()=>openScan('sell');
+$('#scanForm').onclick=()=>openScan('form');
+$('#sClose').onclick=closeScan;
+sdlg.addEventListener('cancel',e=>{e.preventDefault();closeScan()});
+$('#sPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;sMsg('กำลังอ่าน…');
+ try{await loadLib();mkScanner();if(scanner.isScanning)await scanner.stop();const r=await scanner.scanFile(f,false);lastCode='';onCode(r)}
+ catch(err){sMsg('อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใกล้ ๆ ให้แถบชัดและไม่สะท้อนแสง')}};
+$('#sAdd').onclick=async()=>{const c=newCode;await closeScan();openP();pf.elements.code.value=c};
 
 // ---------- data ----------
 function subSales(){if(unsubSales)unsubSales();subDay=dayKey(new Date());todaySales=[];
