@@ -341,10 +341,11 @@ body:not(.hascredit) [data-cr]{display:none!important}
    <div id="credBox" hidden>
     <div id="credSel" class="none">เลือกลูกค้า หรือพิมพ์ชื่อใหม่</div>
     <input type="search" id="credQ" placeholder="ค้นหาชื่อลูกค้า หรือพิมพ์ชื่อใหม่" autocomplete="off" maxlength="40">
+    <button class="btn pri" id="credAdd" hidden></button>
     <div class="clist" id="credList"></div>
-    <button class="btn" id="credAdd" hidden></button>
     <p class="hint">ขายเชื่อ = ลูกค้ายังไม่จ่าย ยอดบิลนี้จะถูกบวกเป็นยอดค้างของลูกค้า และยังไม่นับเป็นเงินที่ได้รับ</p>
    </div>
+   <p class="hint" id="goWhy" style="margin:4px 0;color:#c62828;font-weight:600" hidden></p>
    <button class="go" id="go" disabled>คิดเงิน</button>
   </aside>
   <button class="mbar" id="mbar"><span id="mcnt">ตะกร้าว่าง</span><span id="mtot">฿0</span></button>
@@ -2902,6 +2903,8 @@ function renderChange(){
  el.classList.toggle('short',c<0);el.querySelector('span').textContent=c<0?'ขาดอีก':'ทอน';el.querySelector('strong').textContent=fmt(Math.abs(c));
  $('#quick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a==='exact'&&v===''));
  $('#go').disabled=!has||(mode==='cash'&&c<0)||(mode==='credit'&&!credCust)||busy;
+ const why=!has?'ยังไม่มีสินค้าในตะกร้า':mode==='credit'&&!credCust?'ยังไม่ได้เลือกลูกค้า พิมพ์ชื่อแล้วกดปุ่ม “เพิ่ม” หรือแตะชื่อในรายการ':mode==='cash'&&c<0?'รับเงินมายังไม่พอ':'';
+ $('#goWhy').hidden=!why;$('#goWhy').textContent=why;
  $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='credit'?(credCust?`ขายเชื่อ ${fmt(tot)} · ${credCust.name}`:'เลือกลูกค้าก่อน'):mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
  if(mode==='qr')renderQR();
 }
@@ -3114,11 +3117,11 @@ const balTxt=e=>e.bal>0.004?`<b class="owe">ค้าง ${fmt(e.bal)}</b>`:e.ba
 const nameKey=x=>String(x).trim().toLowerCase();
 async function addCustomer(name){name=String(name||'').trim().slice(0,40);if(!name)return null;
  const ex=custList().find(e=>nameKey(e.name)===nameKey(name));if(ex)return {id:ex.id,name:ex.name,existing:true};
- const id=newId();if(db)await db.doc('customers/'+id).set({name});return{id,name}}
+ const id=newId();if(db)await db.doc('customers/'+id).set({name,t:Date.now()});return{id,name}}
 function renderCredPick(){if(mode!=='credit')return;const q=nameKey($('#credQ').value),all=custList().sort((a,b)=>a.name.localeCompare(b.name,'th'));
  const f=all.filter(e=>!q||nameKey(e.name).includes(q)).slice(0,30);
  $('#credList').innerHTML=f.map(e=>`<button type="button" data-cid="${esc(e.id)}" aria-pressed="${!!credCust&&credCust.id===e.id}"><span>${esc(e.name)}</span>${balTxt(e)}</button>`).join('')||(q?'':'<p class="empty">ยังไม่มีลูกค้า พิมพ์ชื่อด้านบนแล้วกดเพิ่ม</p>');
- const nm=$('#credQ').value.trim(),ab=$('#credAdd');ab.hidden=!nm||all.some(e=>nameKey(e.name)===q);ab.textContent=`+ เพิ่ม “${nm}” เป็นลูกค้าใหม่`;
+ const nm=$('#credQ').value.trim(),ab=$('#credAdd');ab.hidden=!nm||all.some(e=>nameKey(e.name)===q);ab.textContent=`+ เพิ่มลูกค้าใหม่ “${nm}” (หรือกด Enter)`;
  const sel=$('#credSel');sel.classList.toggle('none',!credCust);sel.textContent=credCust?`ลูกค้า: ${credCust.name}`:'เลือกลูกค้า หรือพิมพ์ชื่อใหม่'}
 $('#credQ').oninput=renderCredPick;
 $('#credList').onclick=e=>{const b=e.target.closest('button[data-cid]');if(!b)return;const c=ledger()[b.dataset.cid];if(!c)return;credCust=credCust&&credCust.id===c.id?null:{id:c.id,name:c.name};renderCredPick();renderChange()};
@@ -3162,7 +3165,7 @@ $('#nCancel').onclick=()=>ndlg.close();
 $('#nf').onsubmit=async ev=>{ev.preventDefault();const name=$('#nf').elements.name.value.trim().slice(0,40);if(!name)return;
  try{if(nMode==='add'){const c=await addCustomer(name);ndlg.close();toast(c&&c.existing?'มีชื่อนี้อยู่แล้ว':'เพิ่มลูกค้าแล้ว');renderCreditView()}
   else{const dup=custList().find(x=>x.id!==cdId&&nameKey(x.name)===nameKey(name));if(dup){toast('มีลูกค้าชื่อนี้อยู่แล้ว');return}
-   if(db)await db.doc('customers/'+cdId).set({name});ndlg.close();if(credCust&&credCust.id===cdId)credCust.name=name;toast('แก้ชื่อแล้ว');renderCust();renderCreditView();renderCredPick()}}
+   if(db)await db.doc('customers/'+cdId).set({...(custAll?custAll()[cdId]:{}),name});ndlg.close();if(credCust&&credCust.id===cdId)credCust.name=name;toast('แก้ชื่อแล้ว');renderCust();renderCreditView();renderCredPick()}}
  catch(err){toast('บันทึกไม่สำเร็จ');console.error(err)}};
 $('#cdDel').onclick=async()=>{const e=ledger()[cdId];if(!e||Math.abs(e.bal)>=.005)return;
  if(!$('#cdDel').dataset.sure){$('#cdDel').dataset.sure='1';$('#cdDel').textContent='กดอีกครั้งเพื่อลบ';return}
@@ -3421,7 +3424,7 @@ async function pull(){
  const seenC=new Set();
  for(const s of sets){if(s.key.startsWith('cust:')){const id=s.key.slice(5);seenC.add(id);if(pendSet.has(s.key))continue;const k='customers/'+id;if(canon(S[k])!==canon(s.value)){S[k]=s.value;ch=true}continue}
   if(!['shop','holds'].includes(s.key)||pendSet.has(s.key))continue;const k='settings/'+s.key;if(canon(S[k])!==canon(s.value)){S[k]=s.value;ch=true}}
- if(sets.length<1000){for(const k of Object.keys(S))if(k.startsWith('customers/')){const id=k.slice(10);if(!seenC.has(id)&&!pendSet.has('cust:'+id)){delete S[k];ch=true}}}
+ if(sets.length<1000){for(const k of Object.keys(S))if(k.startsWith('customers/')){const id=k.slice(10);if(!seenC.has(id)&&!pendSet.has('cust:'+id)&&!(Date.now()-(+S[k].t||0)<2e4)){delete S[k];ch=true}}}
  // sales: new ones since cursor (with 10 min overlap)
  let cur=SY.cursor?new Date(new Date(SY.cursor).getTime()-6e5).toISOString():'1970-01-01T00:00:00Z',maxC=SY.cursor||'',more=true;
  while(more){const rows=await getJ(`/rest/v1/sales?select=id,day,created_at,data&created_at=gt.${encodeURIComponent(cur)}&order=created_at.asc&limit=1000`);
