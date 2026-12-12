@@ -109,6 +109,15 @@ dialog h3{margin:0;font-size:22px}
 .btn.scan{display:inline-flex;align-items:center;gap:6px}
 .cw{display:flex;gap:6px}.cw .btn{flex:none;padding:8px 10px;display:grid;place-items:center}
 .sc{padding:20px;display:grid;gap:12px}
+#sdlg{max-height:94vh;overflow:auto}
+#sRecv{display:grid;gap:10px}
+#sRecv .box{border:2px solid var(--line,#ddd);border-radius:14px;padding:12px;display:grid;gap:8px}
+#sRecv input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid #bbb}
+#sRecv [hidden]{display:none!important}
+#sRecv input{min-width:0}
+#rcList{display:grid;gap:6px;max-height:170px;overflow:auto}
+#rcList button{text-align:left}
+#rcLog{font-size:14px;color:var(--mute);max-height:80px;overflow:auto}
 #reader{width:100%;min-height:60px;border-radius:14px;overflow:hidden;background:#000}
 #reader:empty{display:none}
 #reader video{width:100%!important;display:block}
@@ -178,6 +187,7 @@ dialog h3{margin:0;font-size:22px}
    <button class="btn pri" id="addP">+ เพิ่มสินค้า</button>
   </div>
   <div class="bar" style="justify-content:flex-end;margin-top:-4px"><button class="btn sm" id="bak">สำรองข้อมูล</button><button class="btn sm" id="res">กู้คืนจากไฟล์สำรอง</button><input type="file" id="resF" accept=".json,application/json" hidden>
+   <button class="btn pri" id="recvScan">สแกนรับของเข้า</button>
    <button class="btn" id="imp">นำเข้ารายการสินค้าเริ่มต้น</button>
   </div>
   <table class="stack"><thead><tr><th>สินค้า</th><th class="num">ราคา</th><th class="num">คงเหลือ</th><th></th></tr></thead><tbody id="ptab"></tbody></table>
@@ -226,6 +236,16 @@ dialog h3{margin:0;font-size:22px}
  <h3>สแกนบาร์โค้ด</h3>
  <div id="reader"></div>
  <p id="sMsg">กำลังเปิดกล้อง…</p>
+ <div id="sRecv" hidden>
+  <div id="rcFound" class="box" hidden><div><b id="rcName"></b> <span id="rcNow"></span></div>
+   <div class="fg"><label>จำนวนที่รับ<input id="rcQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>ต้นทุนต่อชิ้น (ไม่ใส่ก็ได้)<input id="rcCost" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+   <div class="acts"><button type="button" class="btn" id="rcSkip">ข้าม</button><button type="button" class="btn pri" id="rcOk">เพิ่มสต็อก</button></div></div>
+  <div id="rcMiss" class="box" hidden><div id="rcMissT"></div>
+   <input id="rcSearch" type="search" placeholder="พิมพ์ชื่อสินค้าเพื่อผูกบาร์โค้ดนี้" autocomplete="off"><div id="rcList"></div>
+   <div class="acts"><button type="button" class="btn" id="rcSkip2">ข้าม</button><button type="button" class="btn pri" id="rcNew">+ สร้างสินค้าใหม่</button></div></div>
+  <div style="display:flex;gap:8px"><input id="rcType" type="text" inputmode="numeric" placeholder="หรือพิมพ์เลขบาร์โค้ดเอง"><button type="button" class="btn" id="rcGo">ค้นหา</button></div>
+  <div id="rcLog"></div><button type="button" class="btn" id="rcUndo" disabled>ย้อนกลับครั้งล่าสุด</button>
+ </div>
  <div id="sNew" hidden><button class="btn pri" id="sAdd">+ เพิ่มเป็นสินค้าใหม่</button></div>
  <div class="acts"><label class="btn" id="sPhotoL">ถ่ายรูปบาร์โค้ด<input type="file" accept="image/*" capture="environment" id="sPhoto" hidden></label><button class="btn pri" id="sClose">เสร็จ</button></div>
 </div></dialog>
@@ -408,18 +428,19 @@ const mkScanner=()=>{if(scanner)return scanner;const F=Html5QrcodeSupportedForma
 function onCode(code){code=String(code).trim();if(!code)return;const now=Date.now();
  if(code===lastCode&&now-lastAt<2000)return;lastCode=code;lastAt=now;
  if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+ if(scanTarget==='recv'){recvCode(code);return}
  if(scanTarget==='form'){pf.elements.code.value=code;closeScan();toast('ใส่บาร์โค้ดแล้ว');return}
  const hit=list().find(p=>p.code===code);
  $('#sNew').hidden=!!hit;
  if(hit){add(hit.id,1);sMsg(`เพิ่ม ${hit.name} แล้ว · ตะกร้ารวม ${fmt(cartTotal())}`);newCode=''}
  else{newCode=code;sMsg(`ไม่พบสินค้ารหัส ${code}`)}
 }
-async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;
- sMsg(LIVE?'กำลังเปิดกล้อง…':'กด “ถ่ายรูปบาร์โค้ด” แล้วถ่ายให้เห็นแถบชัด ๆ');sdlg.showModal();
+async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;$('#sRecv').hidden=target!=='recv';if(target==='recv')rcReset();
+ sMsg(LIVE?'กำลังเปิดกล้อง…':scanTarget==='recv'?'กด “ถ่ายรูปบาร์โค้ด” หรือพิมพ์เลขบาร์โค้ด':'กด “ถ่ายรูปบาร์โค้ด” แล้วถ่ายให้เห็นแถบชัด ๆ');sdlg.showModal();
  try{await loadLib()}catch(e){sMsg('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');return}
  mkScanner();if(!LIVE)return;
  try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.6,w*.45))}),aspectRatio:1.333},onCode,()=>{});
-  sMsg(target==='form'?'ส่องบาร์โค้ดของสินค้า':'ส่องบาร์โค้ดทีละชิ้น ของจะเข้าตะกร้าเอง')}
+  sMsg(target==='recv'?'ส่องบาร์โค้ดของที่รับเข้าทีละชิ้น':target==='form'?'ส่องบาร์โค้ดของสินค้า':'ส่องบาร์โค้ดทีละชิ้น ของจะเข้าตะกร้าเอง')}
  catch(e){sMsg('เปิดกล้องไม่ได้ (ต้องอนุญาตให้ใช้กล้อง) ใช้ปุ่ม “ถ่ายรูปบาร์โค้ด” แทนได้')}}
 async function closeScan(){try{if(scanner?.isScanning)await scanner.stop();scanner?.clear?.()}catch(e){}if(sdlg.open)sdlg.close()}
 $('#scanSell').onclick=()=>openScan('sell');
@@ -429,6 +450,42 @@ sdlg.addEventListener('cancel',e=>{e.preventDefault();closeScan()});
 $('#sPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;sMsg('กำลังอ่าน…');
  try{await loadLib();mkScanner();if(scanner.isScanning)await scanner.stop();const r=await scanner.scanFile(f,false);lastCode='';onCode(r)}
  catch(err){sMsg('อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใกล้ ๆ ให้แถบชัดและไม่สะท้อนแสง')}};
+
+// ---------- receive stock by scanning ----------
+let rc={cur:null,code:'',hist:[]};
+const rcById=id=>P[id];
+const lsUpd=async(id,d)=>{if(db)await db.doc('products/'+id).update(d);Object.assign(P[id]||{},d);renderAll()};
+function rcReset(){rc.cur=null;rc.code='';$('#rcFound').hidden=true;$('#rcMiss').hidden=true;$('#rcLog').textContent='';rc.hist=[];$('#rcUndo').disabled=true}
+function rcLog(t){const l=$('#rcLog');l.innerHTML=esc(t)+(l.innerHTML?'<br>'+l.innerHTML:'');l.innerHTML=l.innerHTML.split('<br>').slice(0,4).join('<br>')}
+function recvCode(code){
+ if(rc.cur&&rc.code===code){const q=$('#rcQty');q.value=Math.round(num(q.value))+1;sMsg(`${rc.cur.name}: จำนวน ${q.value}`);return}
+ if(rc.cur||!$('#rcMiss').hidden){sMsg('ยังมีรายการค้างอยู่ กด “เพิ่มสต็อก” หรือ “ข้าม” ก่อนสแกนชิ้นต่อไป');return}
+ rc.code=code;const hit=list().find(p=>p.code===code);
+ if(hit){rc.cur=hit;$('#rcName').textContent=hit.name;$('#rcNow').textContent='คงเหลือ '+(tracked(hit)?hit.stock:'ยังไม่นับ');$('#rcQty').value=1;$('#rcCost').value='';$('#rcFound').hidden=false;sMsg('พบสินค้า ใส่จำนวนที่รับแล้วกด “เพิ่มสต็อก” (สแกนชิ้นเดิมซ้ำ = เพิ่มจำนวนทีละ 1)')}
+ else{$('#rcMissT').textContent='ไม่พบสินค้ารหัส '+code+' เลือกสินค้าที่จะผูกบาร์โค้ดนี้ หรือสร้างใหม่';$('#rcSearch').value='';rcSearch();$('#rcMiss').hidden=false;sMsg('ไม่พบรหัสนี้ในร้าน')}}
+function rcSearch(){const q=$('#rcSearch').value.trim().toLowerCase();
+ const ps=list().filter(p=>!p.code&&(!q||p.name.toLowerCase().includes(q))).slice(0,30);
+ $('#rcList').innerHTML=ps.length?ps.map(p=>`<button type="button" class="btn sm" data-l="${esc(p.id)}">${esc(p.name)}</button>`).join(''):'<div style="color:var(--mute)">ไม่พบสินค้าที่ยังไม่มีบาร์โค้ด (สินค้าที่มีบาร์โค้ดแล้วจะไม่แสดง)</div>'}
+$('#rcSearch').oninput=rcSearch;
+$('#rcList').onclick=async e=>{const b=e.target.closest('button');if(!b?.dataset.l)return;const id=b.dataset.l,code=rc.code,p=P[id];
+ const dup=list().find(x=>x.code===code);if(dup){toast('บาร์โค้ดนี้ใช้กับ '+dup.name+' แล้ว');return}
+ try{await lsUpd(id,{code,t:Date.now()});rc.hist.push({k:'link',id,code});$('#rcUndo').disabled=false;rcLog('ผูก '+code+' กับ '+p.name);$('#rcMiss').hidden=true;
+  rc.cur=P[id]||{...p,code};$('#rcName').textContent=p.name;$('#rcNow').textContent='ผูกบาร์โค้ดแล้ว · คงเหลือ '+(tracked(p)?p.stock:'ยังไม่นับ');$('#rcQty').value=1;$('#rcCost').value='';$('#rcFound').hidden=false;sMsg('ผูกแล้ว ใส่จำนวนที่รับเข้าได้เลย')}
+ catch(err){console.error(err);toast('ผูกบาร์โค้ดไม่สำเร็จ')}};
+$('#rcOk').onclick=async()=>{const p=rc.cur,n=Math.round(num($('#rcQty').value));if(!p||n<=0)return;const cost=num($('#rcCost').value);
+ const cur=P[p.id]||p,prev={stock:cur.stock,cost:cur.cost||0},s=(cur.stock||0)+n,d={stock:s,t:Date.now()};if(cost>0)d.cost=cost;
+ try{await lsUpd(p.id,d);rc.hist.push({k:'recv',id:p.id,prev});$('#rcUndo').disabled=false;rcLog(`รับ ${p.name} +${n} → ${s}`);rc.cur=null;rc.code='';$('#rcFound').hidden=true;sMsg('รับแล้ว สแกนชิ้นต่อไปได้เลย');lastCode=''}
+ catch(err){console.error(err);toast('บันทึกไม่สำเร็จ')}};
+const rcSkip=()=>{rc.cur=null;rc.code='';$('#rcFound').hidden=true;$('#rcMiss').hidden=true;lastCode='';sMsg('สแกนชิ้นต่อไปได้เลย')};
+$('#rcSkip').onclick=rcSkip;$('#rcSkip2').onclick=rcSkip;
+$('#rcNew').onclick=async()=>{const c=rc.code;await closeScan();openP();pf.elements.code.value=c};
+$('#rcUndo').onclick=async()=>{const h=rc.hist.pop();if(!h)return;$('#rcUndo').disabled=!rc.hist.length;
+ try{if(h.k==='recv'){await lsUpd(h.id,{stock:h.prev.stock,cost:h.prev.cost});rcLog('ย้อนกลับการรับของ '+(P[h.id]?.name||''))}
+  else{await lsUpd(h.id,{code:''});rcLog('ย้อนกลับการผูกบาร์โค้ด '+(P[h.id]?.name||''))}
+  rc.cur=null;rc.code='';$('#rcFound').hidden=true;$('#rcMiss').hidden=true}catch(err){toast('ย้อนกลับไม่สำเร็จ')}};
+$('#rcGo').onclick=()=>{const v=$('#rcType').value.trim();if(!v)return;$('#rcType').value='';lastCode='';recvCode(v)};
+$('#rcType').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#rcGo').click()}};
+$('#recvScan').onclick=()=>openScan('recv');
 $('#sAdd').onclick=async()=>{const c=newCode;await closeScan();openP();pf.elements.code.value=c};
 
 
