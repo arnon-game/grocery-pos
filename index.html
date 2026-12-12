@@ -262,12 +262,6 @@ nav .badge{background:var(--redk)}
 #hList,#holdList{display:grid;gap:8px;max-height:55vh;overflow:auto}
 .bill header span{display:flex;gap:6px;flex-wrap:wrap}
 .tag{background:var(--soft);color:var(--red)}
-#rcpt{display:none}
-#syForm[hidden],#sydlg [hidden]{display:none!important}
-#syncChip{font-size:13px;min-height:36px;border-radius:99px;padding:2px 12px;color:var(--mute);font-weight:600}
-#syncChip[data-s=ok]{color:#1b6e3a;border-color:#a5d6b4}
-#syncChip[data-s=wait],#syncChip[data-s=offline]{color:#8a5a00;border-color:#f0d08a}
-#syncChip[data-s=login],#syncChip[data-s=err]{color:#b3261e;border-color:#f0b0aa}
 .pimg{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .imgrow{display:flex;gap:12px;align-items:center}
 .imgbox{width:76px;height:76px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--blue);overflow:hidden;flex:none}
@@ -281,13 +275,31 @@ nav .badge{background:var(--redk)}
  .rb svg{width:28px;height:28px}
 }
 @media(max-width:860px){.btn.tb span:not(.bdg){font-size:12px}.sbar input{flex-basis:100%}.btn.tb,.btn.scan{flex:1}}
-@media print{body>*:not(#rcpt){display:none!important}dialog{display:none!important}
- #rcpt{display:block!important;width:72mm;margin:0 auto;font:13px/1.45 "Noto Sans Thai",sans-serif;color:#000;background:#fff}
- #rcpt h2{text-align:center;margin:0 0 4px;font-size:18px}#rcpt .c{text-align:center;margin:2px 0}
- #rcpt hr{border:0;border-top:1px dashed #000;margin:6px 0}
- #rcpt .r{display:flex;justify-content:space-between;gap:8px}#rcpt .b{font-weight:700;font-size:16px}
- body{background:#fff}}
 
+
+/* credit */
+#syForm[hidden],#sydlg [hidden]{display:none!important}
+#syncChip{font-size:13px;min-height:36px;border-radius:99px;padding:2px 12px;color:var(--mute);font-weight:600}
+#syncChip[data-s=ok]{color:#1b6e3a;border-color:#a5d6b4}
+#syncChip[data-s=wait],#syncChip[data-s=offline]{color:#8a5a00;border-color:#f0d08a}
+#syncChip[data-s=login],#syncChip[data-s=err]{color:#b3261e;border-color:#f0b0aa}
+body:not(.hascredit) [data-cr]{display:none!important}
+.pay button{padding:0 4px}
+#credBox{display:grid;gap:8px;margin-bottom:8px}
+#credSel{font-weight:700;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--red)}
+#credSel.none{color:var(--mute);font-weight:500}
+.clist{display:grid;gap:6px;max-height:34vh;overflow:auto}
+.clist button{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:48px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);text-align:start;font-size:16px}
+.clist button[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
+.clist b.owe{color:#c62828}.clist b.ok{color:#2e7d32}
+#credit .clist{max-height:none}
+#credit .clist button{min-height:60px;font-size:18px}
+#cdBal{font-size:34px;font-weight:700;line-height:1.1}
+#cdBal.owe{color:#c62828}#cdBal.ok{color:#2e7d32}
+#cdlg,#ndlg{width:min(560px,96vw)}
+#cdList{display:grid;gap:8px;max-height:36vh;overflow:auto}
+.cdpay{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--soft)}
+.cdpay .row{display:flex;gap:8px}.cdpay input{flex:1;min-width:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -298,6 +310,7 @@ nav .badge{background:var(--redk)}
   <button data-v="sell" aria-current="true">ขาย</button>
   <button data-v="stock">สินค้า &amp; สต็อก<span class="badge" id="lowBadge" hidden></span></button>
   <button data-v="sum">สรุปยอด</button>
+  <button data-v="credit" data-cr>เครดิต</button>
  </nav>
 </header>
 <div id="note"></div>
@@ -317,7 +330,7 @@ nav .badge{background:var(--redk)}
    <div class="lines" id="lines"></div>
    <div class="sumrow"><span>รวม</span><span id="cnt">0 ชิ้น</span></div>
          <div class="totbar"><span>ยอดรวม:</span><strong id="tot">฿0</strong></div>
-   <div class="pay" id="pay"><button data-m="cash" aria-pressed="true">เงินสด</button><button data-m="qr" aria-pressed="false" hidden>QR พร้อมเพย์</button><button data-m="transfer" aria-pressed="false">โอน / บัญชี</button></div>
+   <div class="pay" id="pay"><button data-m="cash" aria-pressed="true">เงินสด</button><button data-m="qr" aria-pressed="false" hidden>QR พร้อมเพย์</button><button data-m="transfer" aria-pressed="false">โอน / บัญชี</button><button data-m="credit" data-cr aria-pressed="false">ขายเชื่อ</button></div>
    <div class="cash" id="cashBox">
     <div class="quick" id="quick"></div>
     <label for="paid">รับเงินมา (แตะปุ่มบวกเงิน หรือพิมพ์เอง)</label>
@@ -325,7 +338,13 @@ nav .badge{background:var(--redk)}
     <div class="chg" id="chg"><span>ทอน</span><strong>฿0</strong></div>
    </div>
    <div id="qrBox" hidden><div id="qrImg"></div><p id="qrInfo"></p><p class="hint">ระบบไม่รู้ว่าลูกค้าโอนแล้วหรือยัง ให้ดูเงินเข้าในแอปธนาคารก่อนกดยืนยัน</p></div>
-   <label class="chk"><input type="checkbox" id="prtChk"> พิมพ์ใบเสร็จหลังคิดเงิน</label>
+   <div id="credBox" hidden>
+    <div id="credSel" class="none">เลือกลูกค้า หรือพิมพ์ชื่อใหม่</div>
+    <input type="search" id="credQ" placeholder="ค้นหาชื่อลูกค้า หรือพิมพ์ชื่อใหม่" autocomplete="off" maxlength="40">
+    <div class="clist" id="credList"></div>
+    <button class="btn" id="credAdd" hidden></button>
+    <p class="hint">ขายเชื่อ = ลูกค้ายังไม่จ่าย ยอดบิลนี้จะถูกบวกเป็นยอดค้างของลูกค้า และยังไม่นับเป็นเงินที่ได้รับ</p>
+   </div>
    <button class="go" id="go" disabled>คิดเงิน</button>
   </aside>
   <button class="mbar" id="mbar"><span id="mcnt">ตะกร้าว่าง</span><span id="mtot">฿0</span></button>
@@ -361,6 +380,16 @@ nav .badge{background:var(--redk)}
   </div>
   <p class="hint">ทุกบิลถูกเก็บไว้และไม่ถูกลบเอง เลือกช่วงวันที่ดูย้อนหลังได้ ถ้าจะเก็บให้ปลอดภัย ให้ส่งออก CSV และสำรองข้อมูลเป็นประจำ</p>
   <div id="stor" class="stor" hidden></div>
+ </section>
+
+ <section id="credit" class="view">
+  <div class="bar">
+   <input type="search" id="cq" placeholder="ค้นหาชื่อลูกค้า" autocomplete="off">
+   <button class="btn pri" id="cNew">+ เพิ่มลูกค้า</button>
+  </div>
+  <div class="kpi" id="ckpi"></div>
+  <div class="clist" id="cvList"></div>
+  <p class="hint">ขายเชื่อได้ที่หน้า “ขาย” กดปุ่ม ขายเชื่อ แล้วเลือกลูกค้า เมื่อลูกค้านำเงินมาจ่าย กดชื่อลูกค้าในหน้านี้เพื่อบันทึกการรับชำระ</p>
  </section>
 </main>
 
@@ -423,16 +452,34 @@ nav .badge{background:var(--redk)}
  <div class="acts"><button class="btn pri" id="hClose">ปิด</button></div>
 </div></dialog>
 
+<dialog id="cdlg"><div class="sc">
+ <h3 id="cdName"></h3>
+ <div><span class="hint" id="cdLbl">ยอดค้างชำระ</span><div id="cdBal"></div></div>
+ <div class="cdpay" id="cdPayBox">
+  <label for="cdAmt">รับชำระเงิน (บาท)</label>
+  <div class="row"><input type="number" id="cdAmt" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงินที่ลูกค้าจ่าย"><button class="btn" id="cdAll" type="button">ทั้งหมด</button></div>
+  <button class="btn pri" id="cdPay" type="button">บันทึกรับชำระ</button>
+ </div>
+ <h4 style="margin:4px 0">ประวัติ</h4>
+ <div id="cdList"></div>
+ <div class="acts"><button class="btn" id="cdRen" type="button">แก้ชื่อ</button><button class="btn" id="cdDel" type="button">ลบลูกค้า</button><button class="btn pri" id="cdClose" type="button">ปิด</button></div>
+</div></dialog>
+
+<dialog id="ndlg"><form id="nf" method="dialog">
+ <h3 id="nT">เพิ่มลูกค้า</h3>
+ <div class="f"><label>ชื่อลูกค้า<input type="text" name="name" required maxlength="40" autocomplete="off"></label></div>
+ <div class="acts"><button type="button" class="btn" id="nCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
+</form></dialog>
+
 <dialog id="setdlg"><form id="setf" method="dialog">
  <h3>ตั้งค่าร้าน</h3>
  <div class="f"><label>ชื่อร้าน<input type="text" name="name" maxlength="40" required></label></div>
  <div class="f"><label>เลขพร้อมเพย์ (เบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก)<input type="text" name="pp" inputmode="numeric" maxlength="20" placeholder="ไม่ใส่ก็ได้ ถ้าไม่ใส่จะไม่มีปุ่ม QR"></label></div>
  <div class="f"><label>ชื่อบัญชีที่แสดงใต้ QR (ไม่ใส่ก็ได้)<input type="text" name="ppName" maxlength="40"></label></div>
- <div class="f"><label>ข้อความท้ายใบเสร็จ (ไม่ใส่ก็ได้)<input type="text" name="foot" maxlength="60" placeholder="เช่น ขอบคุณที่อุดหนุน"></label></div>
  <p class="hint">เลขพร้อมเพย์เก็บไว้กับข้อมูลร้านนี้ ใช้สร้าง QR ตามยอดบิล ควรลองโอนจริงจำนวนน้อยก่อนใช้งาน</p>
  <div class="acts"><button type="button" class="btn" id="setCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
 </form></dialog>
-<div id="rcpt"></div>
+<div id="toast" role="status"></div>
 <dialog id="sydlg"><div class="sc">
  <h3>ซิงก์ข้ามเครื่อง</h3>
  <p id="syStat" class="hint"></p>
@@ -446,7 +493,6 @@ nav .badge{background:var(--redk)}
 </div></dialog>
 <dialog id="migdlg"><div class="sc"><h3>ย้ายข้อมูลขึ้นระบบกลาง</h3><div id="migBody"></div></div></dialog>
 
-<div id="toast" role="status"></div>
 
 <script>/* qrcode-generator (c) Kazuhiko Arase, MIT license */
 //---------------------------------------------------------------------
@@ -2769,9 +2815,9 @@ const tick=()=>{$('#clock').textContent=new Date().toLocaleString('th-TH',{weekd
 tick();setInterval(tick,30000);
 
 // tabs
-const show=v=>{document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='sum')renderSum(true);if(v==='stock')renderStock();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
+const show=v=>{document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='sum')renderSum(true);if(v==='credit')renderCreditView();if(v==='stock')renderStock();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-const fromHash=()=>{const h=location.hash.slice(1);if(['sell','stock','sum'].includes(h))show(h)};
+const fromHash=()=>{const h=location.hash.slice(1);if(['sell','stock','sum','credit'].includes(h))show(h)};
 addEventListener('hashchange',fromHash);
 
 const list=()=>Object.values(P).sort((a,b)=>(a.cat||'').localeCompare(b.cat||'','th')||a.name.localeCompare(b.name,'th'));
@@ -2790,8 +2836,8 @@ function beep(ok=true){audioOn();if(!ac)return;try{const t=ac.currentTime,pl=(f,
 const IC={"star": "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", "all": "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z", "drink": "M10 2h4v3l2 3v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8l2-3z M8 12h8", "snack": "M6 3h12l-1 18H7z M6 8h12", "cookie": "M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5z M8 12h.01 M12 16h.01 M15 11h.01", "jar": "M8 3h8v3H8z M7 6h10v15H7z M7 11h10", "bowl": "M3 11h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z M8 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4", "sack": "M8 3h8l-1 4 3 3v10H6V10l3-3z", "can": "M7 4h10v16H7z M7 8h10 M7 16h10", "home": "M3 11l9-8 9 8 M5 10v10h14V10", "snow": "M12 2v20 M4 7l16 10 M20 7L4 17", "box": "M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10", "tag": "M3 12l9-9h8v8l-9 9z M16 8h.01", "hold": "M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6", "hist": "M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2", "scan": "M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8", "store": "M4 9l1-5h14l1 5 M4 9h16v11H4z M9 20v-6h6v6", "gear": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"};
 const svg=(d,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const catIc=c=>{c=c||'';return IC[/เครื่องดื่ม/.test(c)?'drink':/ขนมซอง/.test(c)?'snack':/ขนม/.test(c)?'cookie':/เครื่องปรุง/.test(c)?'jar':/บะหมี่/.test(c)?'bowl':/กระป๋อง/.test(c)?'can':/ข้าว|น้ำตาล|น้ำมัน/.test(c)?'sack':/ของใช้/.test(c)?'home':/สด|แช่เย็น/.test(c)?'snow':'box']};
-const FAV='★',modeName={cash:'เงินสด',qr:'พร้อมเพย์ QR',transfer:'โอน'};
-let pickMode=false,disc={t:'baht',v:0},holds=[],shop={},storageInfo=null,compactOld=null,rawCache={},dayCache={},catInit=false;
+const FAV='★',modeName={cash:'เงินสด',qr:'พร้อมเพย์ QR',transfer:'โอน',credit:'ขายเชื่อ',repay:'รับชำระเครดิต'};
+let pickMode=false,disc={t:'baht',v:0},holds=[],shop={},storageInfo=null,compactOld=null,creditAll=null,custAll=null,onData=null,credCust=null,rawCache={},dayCache={},catInit=false;
 const pad4=n=>String(n).padStart(4,'0');
 const nextNo=()=>todaySales.reduce((m,s)=>Math.max(m,s.no||0),0)+1;
 
@@ -2848,15 +2894,15 @@ function renderCart(){
  $('#cartT').textContent=`รายการขาย (#${pad4(nextNo())})`;
  $('#cnt').textContent=cnt+' ชิ้น';
  $('#tot').textContent=fmt(tot);$('#mtot').textContent=fmt(tot);$('#mcnt').textContent=cnt?`ดูรายการขาย · ${cnt} ชิ้น`:'ยังไม่มีรายการ';
- $('#quick').innerHTML=`<button data-a="exact" ${tot>0?'':'disabled'}>พอดี<small>${fmt(tot)}</small></button>`+[10,20,40,100].map(n=>`<button data-a="${n}">+ ฿${n}</button>`).join('')+'<button data-a="clr">ล้าง</button>';
+ $('#quick').innerHTML=`<button data-a="exact" ${tot>0?'':'disabled'}>พอดี<small>${fmt(tot)}</small></button>`+[5,10,20,100].map(n=>`<button data-a="${n}">+ ฿${n}</button>`).join('')+'<button data-a="clr">ล้าง</button>';
  renderChange();
 }
 function renderChange(){
  const tot=cartTotal(),v=$('#paid').value,paid=v===''?tot:num(v),c=paid-tot,el=$('#chg'),has=Object.keys(cart).length>0;
  el.classList.toggle('short',c<0);el.querySelector('span').textContent=c<0?'ขาดอีก':'ทอน';el.querySelector('strong').textContent=fmt(Math.abs(c));
  $('#quick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a==='exact'&&v===''));
- $('#go').disabled=!has||(mode==='cash'&&c<0)||busy;
- $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
+ $('#go').disabled=!has||(mode==='cash'&&c<0)||(mode==='credit'&&!credCust)||busy;
+ $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='credit'?(credCust?`ขายเชื่อ ${fmt(tot)} · ${credCust.name}`:'เลือกลูกค้าก่อน'):mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
  if(mode==='qr')renderQR();
 }
 // PromptPay QR (EMVCo). Needs the owner's own PromptPay number in settings; never guessed.
@@ -2877,7 +2923,8 @@ $('#quick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)ret
 $('#paid').oninput=renderChange;
 const resetDisc=()=>{disc={t:'baht',v:0}};
 $('#clr').onclick=()=>{cart={};$('#paid').value='';resetDisc();renderCart();renderGrid()};
-$('#pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cashBox').hidden=mode!=='cash';$('#qrBox').hidden=mode!=='qr';renderChange()};
+const setMode=m=>{mode=m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));$('#cashBox').hidden=m!=='cash';$('#qrBox').hidden=m!=='qr';$('#credBox').hidden=m!=='credit';if(m==='credit')renderCredPick();renderChange()};
+$('#pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m)};
 const openCart=o=>{$('#cart').classList.toggle('open',o);$('#shade').classList.toggle('on',o);$('#mbar').classList.toggle('hide',o)};
 $('#mbar').onclick=()=>openCart(true);$('#shade').onclick=()=>openCart(false);
 
@@ -2885,10 +2932,12 @@ $('#go').onclick=async()=>{
  const items=Object.entries(cart).map(([id,qty])=>({id,name:P[id].name,price:P[id].price,cost:P[id].cost||0,qty,tr:tracked(P[id])}));
  if(!items.length||busy)return;
  for(const i of items)if(i.tr&&i.qty>P[i.id].stock){toast(`${i.name} เหลือแค่ ${Math.max(0,P[i.id].stock)} ชิ้น ปรับจำนวนก่อน`);beep(false);return}
- const sub=cartSub(),dc=cartDisc(),total=cartTotal(),v=$('#paid').value,paid=mode==='cash'?(v===''?total:num(v)):total;
+ const sub=cartSub(),dc=cartDisc(),total=cartTotal(),v=$('#paid').value,paid=mode==='cash'?(v===''?total:num(v)):mode==='credit'?0:total;
  if(mode==='cash'&&paid<total)return;
+ if(mode==='credit'&&!credCust)return;
  const now=new Date(),dk=dayKey(now);
- const sale={t:now.getTime(),no:nextNo(),items,sub,disc:dc,total,paid,change:r2(paid-total),mode};
+ const sale={t:now.getTime(),no:nextNo(),items,sub,disc:dc,total,paid,change:mode==='credit'?0:r2(paid-total),mode};
+ if(mode==='credit')sale.cust={id:credCust.id,name:credCust.name};
  busy=true;renderChange();let okSave=false;
  try{
   if(db){
@@ -2899,22 +2948,12 @@ $('#go').onclick=async()=>{
    const id='s'+now.getTime();(memo.sales[dk]??={})[id]=sale;items.forEach(i=>{if(i.tr)P[i.id].stock-=i.qty});refreshLocalSales();renderAll();
   }
   okSave=true;cart={};$('#paid').value='';resetDisc();openCart(false);
-  toast(mode==='cash'&&sale.change>0?`บันทึกแล้ว · ทอน ${fmt(sale.change)}`:'บันทึกการขายแล้ว');
+  toast(mode==='credit'?`บันทึกขายเชื่อให้ ${sale.cust.name} แล้ว`:mode==='cash'&&sale.change>0?`บันทึกแล้ว · ทอน ${fmt(sale.change)}`:'บันทึกการขายแล้ว');
+  if(mode==='credit'){credCust=null;$('#credQ').value='';setMode('cash')}
  }catch(e){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง');console.error(e)}
  busy=false;renderCart();renderGrid();
- if(okSave&&$('#prtChk').checked)printSale(sale);
 };
 
-// receipt (browser print)
-function printSale(s){const nm=shop.name||$('#shopName').textContent;
- const tm=new Date(s.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
- $('#rcpt').innerHTML=`<h2>${esc(nm)}</h2><p class="c">${esc(tm)}${s.no?' · บิล #'+pad4(s.no):''}</p><hr>`+
-  (s.items||[]).map(i=>`<div class="r"><span>${esc(i.name)}<br><small>${i.qty} x ${fmt(i.price)}</small></span><span>${fmt(i.price*i.qty)}</span></div>`).join('')+'<hr>'+
-  (s.disc?`<div class="r"><span>รวม</span><span>${fmt(s.sub??(s.total+s.disc))}</span></div><div class="r"><span>ส่วนลด</span><span>-${fmt(s.disc)}</span></div>`:'')+
-  `<div class="r b"><span>ยอดรวม</span><span>${fmt(s.total)}</span></div><div class="r"><span>ชำระด้วย</span><span>${esc(modeName[s.mode]||s.mode)}</span></div>`+
-  (s.mode==='cash'?`<div class="r"><span>รับเงิน</span><span>${fmt(s.paid)}</span></div><div class="r"><span>ทอน</span><span>${fmt(s.change)}</span></div>`:'')+
-  `<hr><p class="c">${esc(shop.foot||'ขอบคุณที่อุดหนุน')}</p>`;
- setTimeout(()=>{try{window.print()}catch(e){toast('เครื่องนี้พิมพ์ไม่ได้')}},80)}
 
 // hold bills
 const hodlg=$('#hodlg');
@@ -2987,7 +3026,7 @@ const keyDate=k=>new Date(k+'T00:00:00');
 const keysBetween=(a,b)=>{const out=[],d=keyDate(a),e=keyDate(b);while(d<=e&&out.length<=400){out.push(dayKey(d));d.setDate(d.getDate()+1)}return out};
 let rng='7',rFrom='',rTo='',sumTok=0;
 function rangeKeys(){if(rng==='c'){let a=rFrom||dayKey(new Date()),b=rTo||a;if(a>b)[a,b]=[b,a];return keysBetween(a,b)}return lastDays(+rng)}
-const aggFull=arr=>{const a={total:0,n:0,profit:0,tr:0,top:{}};for(const s of arr){a.total+=s.total;a.n++;a.profit+=(s.items||[]).reduce((x,i)=>x+(i.cost?(i.price-i.cost)*i.qty:0),0)-(s.disc||0);if(s.mode!=='cash')a.tr+=s.total;for(const i of s.items||[]){const t=a.top[i.name]??={q:0,v:0};t.q+=i.qty;t.v+=i.price*i.qty}}return a};
+const aggFull=arr=>{const a={total:0,n:0,profit:0,tr:0,cr:0,rp:0,top:{}};for(const s of arr){if(s.mode==='repay'){a.rp+=+s.amount||0;continue}a.total+=s.total;a.n++;a.profit+=(s.items||[]).reduce((x,i)=>x+(i.cost?(i.price-i.cost)*i.qty:0),0)-(s.disc||0);if(s.mode==='credit')a.cr+=s.total;else if(s.mode!=='cash')a.tr+=s.total;for(const i of s.items||[]){const t=a.top[i.name]??={q:0,v:0};t.q+=i.qty;t.v+=i.price*i.qty}}return a};
 async function rawDay(k){if(k===dayKey(new Date()))return todaySales;if(k in rawCache)return rawCache[k];
  if(!db)return Object.values(memo.sales[k]||{});
  try{const s=await db.collection('days/'+k+'/sales').get();const arr=s.docs.map(d=>({...d.data(),_id:d.id}));if(!s.metadata.fromCache)rawCache[k]=arr;return arr}catch(e){return[]}}
@@ -2999,8 +3038,8 @@ const thS=k=>keyDate(k).toLocaleDateString('th-TH',{day:'numeric',month:'short',
 async function renderSum(){const ks=rangeKeys(),my=++sumTok;
  $('#rngT').textContent=ks.length===1?thS(ks[0])+(ks[0]===dayKey(new Date())?' (วันนี้)':''):`${thS(ks[0])} – ${thS(ks[ks.length-1])} (${ks.length} วัน)`;
  const ags=await Promise.all(ks.map(dayAgg));if(my!==sumTok)return;
- const t=ags.reduce((a,x)=>({total:a.total+x.total,n:a.n+x.n,profit:a.profit+x.profit,tr:a.tr+x.tr}),{total:0,n:0,profit:0,tr:0});
- $('#kpi').innerHTML=`<div class="big"><span>ยอดขายรวม</span><strong>${fmt(t.total)}</strong></div><div><span>จำนวนบิล</span><strong>${t.n}</strong></div><div><span>กำไรโดยประมาณ</span><strong>${fmt(t.profit)}</strong></div><div><span>เงินสด / โอน-QR</span><strong style="font-size:20px">${fmt(t.total-t.tr)} / ${fmt(t.tr)}</strong></div>`;
+ const t=ags.reduce((a,x)=>({total:a.total+x.total,n:a.n+x.n,profit:a.profit+x.profit,tr:a.tr+x.tr,cr:a.cr+(x.cr||0),rp:a.rp+(x.rp||0)}),{total:0,n:0,profit:0,tr:0,cr:0,rp:0});
+ $('#kpi').innerHTML=`<div class="big"><span>ยอดขายรวม</span><strong>${fmt(t.total)}</strong></div><div><span>จำนวนบิล</span><strong>${t.n}</strong></div><div><span>กำไรโดยประมาณ</span><strong>${fmt(t.profit)}</strong></div><div><span>เงินสด / โอน-QR</span><strong style="font-size:20px">${fmt(t.total-t.tr-t.cr)} / ${fmt(t.tr)}</strong></div>`+(creditAll?`<div><span>ขายเชื่อ (ยังไม่ได้รับเงิน)</span><strong style="font-size:24px">${fmt(t.cr)}</strong></div><div><span>รับชำระเครดิตแล้ว</span><strong style="font-size:24px">${fmt(t.rp)}</strong></div><div><span>ยอดค้างทั้งหมดตอนนี้</span><strong style="font-size:24px">${fmt(Object.values(ledger()).reduce((q,e)=>q+Math.max(0,e.bal),0))}</strong></div>`:'');
  const mx=Math.max(1,...ags.map(x=>x.total)),td=dayKey(new Date());
  $('#days').innerHTML=ks.map((k,i)=>`<div class="day ${k===td?'today':''}"><span>${k===td?'วันนี้':ks.length>31?thS(k):thDay(keyDate(k))}</span><i style="width:${ags[i].total/mx*100}%"></i><em>${fmt(ags[i].total)}</em></div>`).join('');
  const tally={};ags.forEach(a=>Object.entries(a.top||{}).forEach(([n,x])=>{const y=tally[n]??={q:0,v:0};y.q+=x.q;y.v+=x.v}));
@@ -3013,11 +3052,12 @@ $('#rFrom').onchange=()=>{rFrom=$('#rFrom').value;if(!rTo||rTo<rFrom){rTo=rFrom;
 $('#rTo').onchange=()=>{rTo=$('#rTo').value;if(rFrom>rTo){rFrom=rTo;$('#rFrom').value=rFrom}renderSum()};
 const csvCell=c=>{let s=String(c??'');if(/^[=+\-@]/.test(s)&&isNaN(Number(s)))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 async function exportCsv(){const ks=rangeKeys();if(ks.length>400){toast('เลือกช่วงไม่เกิน 400 วัน');return}
- toast('กำลังเตรียมไฟล์…');const rows=[['วันที่','เวลา','เลขบิล','การชำระ','สินค้า','จำนวน','ราคา/ชิ้น','รวมรายการ','ส่วนลดบิล','ยอดบิล']];
+ toast('กำลังเตรียมไฟล์…');const rows=[['วันที่','เวลา','เลขบิล','การชำระ','สินค้า','จำนวน','ราคา/ชิ้น','รวมรายการ','ส่วนลดบิล','ยอดบิล','ลูกค้า (เครดิต)','รับชำระเครดิต']];
  for(const k of ks){const arr=await rawDay(k);
   for(const s of [...arr].sort((a,b)=>a.t-b.t)){const tm=new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-   (s.items||[]).forEach((i,ix)=>rows.push([k,tm,s.no?pad4(s.no):'',modeName[s.mode]||s.mode,i.name,i.qty,i.price,i.price*i.qty,ix===0?(s.disc||0):'',ix===0?s.total:'']))}
-  if(!arr.length&&storageInfo){const a=await dayAgg(k);if(a.n)rows.push([k,'','','(สรุปรายวัน บิลถูกย่อแล้ว)','',a.n+' บิล','','','',a.total])}}
+   if(s.mode==='repay'){rows.push([k,tm,'','รับชำระเครดิต','','','','','','',s.cust?.name||'',s.amount]);continue}
+   (s.items||[]).forEach((i,ix)=>rows.push([k,tm,s.no?pad4(s.no):'',modeName[s.mode]||s.mode,i.name,i.qty,i.price,i.price*i.qty,ix===0?(s.disc||0):'',ix===0?s.total:'',s.mode==='credit'?(s.cust?.name||''):'','']))}
+  if(!arr.length&&storageInfo){const a=await dayAgg(k);if(a.n)rows.push([k,'','','(สรุปรายวัน บิลถูกย่อแล้ว)','',a.n+' บิล','','','',a.total,'',''])}}
  const text='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),fn=`ยอดขาย-${ks[0]}-ถึง-${ks[ks.length-1]}.csv`;
  try{const dl=window.claude?.use?await window.claude.use('downloads'):null;
   if(dl){await dl.save({filename:fn,data:text});toast('บันทึกไฟล์ CSV แล้ว');return}}catch(e){console.error(e);toast('ไม่ได้บันทึกไฟล์');return}
@@ -3040,7 +3080,7 @@ async function loadBills(k){if(k===dayKey(new Date()))return todaySales;
 async function renderHist(){const my=hDay;$('#hList').innerHTML='<p class="empty">กำลังโหลด…</p>';
  const arr=await loadBills(hDay);if(my!==hDay)return;hBills=[...arr].sort((a,b)=>b.t-a.t);const a=aggFull(arr);
  $('#hSum').textContent=arr.length?`${arr.length} บิล · ยอดรวม ${fmt(a.total)}`:'';
- let h=hBills.map(s=>`<div class="bill"><header><b>${new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}${s.no?' · #'+pad4(s.no):''} · ${fmt(s.total)} ${s.mode&&s.mode!=='cash'?`<span class="tag">${esc(modeName[s.mode]||s.mode)}</span>`:''}</b><span><button class="btn sm" data-prt="${esc(s._id)}">พิมพ์ใบเสร็จ</button> <button class="btn sm" data-void="${esc(s._id)}">ยกเลิกบิล</button></span></header><p>${(s.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}${s.disc?` · ส่วนลด ${fmt(s.disc)}`:''}</p></div>`).join('');
+ let h=hBills.map(s=>s.mode==='repay'?`<div class="bill"><header><b>${new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} · รับชำระเครดิต ${fmt(s.amount)} <span class="tag">${esc(s.cust?.name||'')}</span></b><span><button class="btn sm" data-void="${esc(s._id)}">ยกเลิกรายการ</button></span></header></div>`:`<div class="bill"><header><b>${new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}${s.no?' · #'+pad4(s.no):''} · ${fmt(s.total)} ${s.mode&&s.mode!=='cash'?`<span class="tag">${esc(modeName[s.mode]||s.mode)}${s.mode==='credit'&&s.cust?' · '+esc(s.cust.name):''}</span>`:''}</b><span><button class="btn sm" data-void="${esc(s._id)}">ยกเลิกบิล</button></span></header><p>${(s.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}${s.disc?` · ส่วนลด ${fmt(s.disc)}`:''}</p></div>`).join('');
  if(!h&&storageInfo){const sm=await dayAgg(hDay);if(my!==hDay)return;if(sm.n)h=`<p class="empty">วันนี้ถูกย่อเป็นสรุปรายวันแล้ว: ${sm.n} บิล รวม ${fmt(sm.total)}</p>`}
  $('#hList').innerHTML=h||'<p class="empty">ไม่มีบิลในวันนี้</p>'}
 function openHist(k){hDay=k||dayKey(new Date());$('#hDate').value=hDay;if(!hdlg.open)hdlg.showModal();renderHist()}
@@ -3049,24 +3089,98 @@ $('#histB').onclick=()=>openHist();$('#histB2').onclick=()=>openHist();$('#hClos
 $('#hDate').onchange=()=>{if($('#hDate').value){hDay=$('#hDate').value;renderHist()}};
 $('#hPrev').onclick=()=>hShift(-1);$('#hNext').onclick=()=>hShift(1);$('#hToday').onclick=()=>{hDay=dayKey(new Date());$('#hDate').value=hDay;renderHist()};
 $('#hList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.prt){const s=hBills.find(x=>x._id===b.dataset.prt);if(s)printSale(s);return}
  if(!b.dataset.void)return;
  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='ยืนยันยกเลิก (คืนสต็อก)';return}
- const s=hBills.find(x=>x._id===b.dataset.void);if(!s)return;b.disabled=true;const k=hDay;
- try{if(db){await db.doc('days/'+k+'/sales/'+s._id).delete();await Promise.all((s.items||[]).filter(i=>i.tr&&P[i.id]).map(i=>db.doc('products/'+i.id).update({stock:P[i.id].stock+i.qty})))}
-  else{delete memo.sales[k][s._id];(s.items||[]).forEach(i=>{if(i.tr&&P[i.id])P[i.id].stock+=i.qty});refreshLocalSales();renderAll()}
-  delete rawCache[k];delete dayCache[k];toast('ยกเลิกบิลและคืนสต็อกแล้ว');renderHist()}catch(err){toast('ยกเลิกไม่สำเร็จ');b.disabled=false}};
+ const s=hBills.find(x=>x._id===b.dataset.void);if(!s)return;b.disabled=true;
+ try{await voidSaleDoc(hDay,s);toast(s.mode==='repay'?'ยกเลิกรายการรับชำระแล้ว (ยอดค้างกลับมา)':'ยกเลิกบิลและคืนสต็อกแล้ว');renderHist()}catch(err){toast('ยกเลิกไม่สำเร็จ');b.disabled=false}};
+async function voidSaleDoc(k,s){
+ if(db){await db.doc('days/'+k+'/sales/'+s._id).delete();await Promise.all((s.items||[]).filter(i=>i.tr&&P[i.id]).map(i=>db.doc('products/'+i.id).update({stock:P[i.id].stock+i.qty})))}
+ else{delete memo.sales[k][s._id];(s.items||[]).forEach(i=>{if(i.tr&&P[i.id])P[i.id].stock+=i.qty});refreshLocalSales();renderAll()}
+ delete rawCache[k];delete dayCache[k];if(onData)onData()}
 
-// settings (shop name, PromptPay, receipt footer)
+
+// ---------- customer credit ----------
+const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+function ledger(){const m={},cs=custAll?custAll():{};
+ for(const id in cs)m[id]={id,name:String(cs[id]?.name||''),bal:0,rows:[],master:true,last:0};
+ for(const s of creditAll?creditAll():[]){const c=s.cust;if(!c||!c.id)continue;
+  const e=m[c.id]??={id:c.id,name:String(c.name||'(ไม่มีชื่อ)'),bal:0,rows:[],master:false,last:0,nt:0};
+  e.rows.push(s);e.bal+=s.mode==='repay'?-(+s.amount||0):(+s.total||0);e.last=Math.max(e.last,s.t||0);
+  if(!e.master&&(s.t||0)>=e.nt){e.nt=s.t||0;e.name=String(c.name||e.name)}}
+ for(const id in m){m[id].bal=r2(m[id].bal);m[id].rows.sort((a,b)=>b.t-a.t)}
+ return m}
+const custList=()=>Object.values(ledger()).filter(e=>e.master||Math.abs(e.bal)>=.005);
+const balTxt=e=>e.bal>0.004?`<b class="owe">ค้าง ${fmt(e.bal)}</b>`:e.bal<-0.004?`<b class="ok">จ่ายเกิน ${fmt(-e.bal)}</b>`:'<b class="ok">ไม่ค้าง</b>';
+const nameKey=x=>String(x).trim().toLowerCase();
+async function addCustomer(name){name=String(name||'').trim().slice(0,40);if(!name)return null;
+ const ex=custList().find(e=>nameKey(e.name)===nameKey(name));if(ex)return {id:ex.id,name:ex.name,existing:true};
+ const id=newId();if(db)await db.doc('customers/'+id).set({name});return{id,name}}
+function renderCredPick(){if(mode!=='credit')return;const q=nameKey($('#credQ').value),all=custList().sort((a,b)=>a.name.localeCompare(b.name,'th'));
+ const f=all.filter(e=>!q||nameKey(e.name).includes(q)).slice(0,30);
+ $('#credList').innerHTML=f.map(e=>`<button type="button" data-cid="${esc(e.id)}" aria-pressed="${!!credCust&&credCust.id===e.id}"><span>${esc(e.name)}</span>${balTxt(e)}</button>`).join('')||(q?'':'<p class="empty">ยังไม่มีลูกค้า พิมพ์ชื่อด้านบนแล้วกดเพิ่ม</p>');
+ const nm=$('#credQ').value.trim(),ab=$('#credAdd');ab.hidden=!nm||all.some(e=>nameKey(e.name)===q);ab.textContent=`+ เพิ่ม “${nm}” เป็นลูกค้าใหม่`;
+ const sel=$('#credSel');sel.classList.toggle('none',!credCust);sel.textContent=credCust?`ลูกค้า: ${credCust.name}`:'เลือกลูกค้า หรือพิมพ์ชื่อใหม่'}
+$('#credQ').oninput=renderCredPick;
+$('#credList').onclick=e=>{const b=e.target.closest('button[data-cid]');if(!b)return;const c=ledger()[b.dataset.cid];if(!c)return;credCust=credCust&&credCust.id===c.id?null:{id:c.id,name:c.name};renderCredPick();renderChange()};
+$('#credAdd').onclick=async()=>{try{const c=await addCustomer($('#credQ').value);if(!c)return;credCust={id:c.id,name:c.name};$('#credQ').value='';renderCredPick();renderChange();toast(c.existing?'มีชื่อนี้อยู่แล้ว เลือกให้แล้ว':'เพิ่มลูกค้าแล้ว')}catch(e){toast('เพิ่มลูกค้าไม่สำเร็จ')}};
+$('#credQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!$('#credAdd').hidden)$('#credAdd').click()}};
+
+function renderCreditView(){if(!$('#credit').classList.contains('on'))return;const q=nameKey($('#cq').value),all=custList();
+ const owe=all.filter(e=>e.bal>0.004);
+ $('#ckpi').innerHTML=`<div class="big"><span>ยอดค้างรวมทุกคน</span><strong>${fmt(owe.reduce((a,e)=>a+e.bal,0))}</strong></div><div><span>ลูกค้าที่ค้างอยู่</span><strong>${owe.length} คน</strong></div><div><span>ลูกค้าทั้งหมด</span><strong>${all.length} คน</strong></div>`;
+ const f=all.filter(e=>!q||nameKey(e.name).includes(q)).sort((a,b)=>(b.bal>0.004)-(a.bal>0.004)||b.bal-a.bal||a.name.localeCompare(b.name,'th'));
+ $('#cvList').innerHTML=f.map(e=>`<button type="button" data-cid="${esc(e.id)}"><span>${esc(e.name)}${e.last?` <small class="hint">ล่าสุด ${thS(dayKey(new Date(e.last)))}</small>`:''}</span>${balTxt(e)}</button>`).join('')||`<p class="empty">${all.length?'ไม่พบชื่อนี้':'ยังไม่มีลูกค้าเครดิต กด “+ เพิ่มลูกค้า” หรือขายเชื่อจากหน้าขายได้เลย'}</p>`}
+$('#cq').oninput=renderCreditView;
+$('#cvList').onclick=e=>{const b=e.target.closest('button[data-cid]');if(b)openCust(b.dataset.cid)};
+
+const cdlg=$('#cdlg'),ndlg=$('#ndlg');let cdId='',nMode='add';
+function openCust(id){cdId=id;$('#cdAmt').value='';if(!cdlg.open)cdlg.showModal();renderCust()}
+function renderCust(){const e=ledger()[cdId];if(!e){if(cdlg.open)cdlg.close();return}
+ $('#cdName').textContent=e.name;const b=$('#cdBal');b.textContent=fmt(Math.abs(e.bal));b.className=e.bal>0.004?'owe':'ok';
+ $('#cdLbl').textContent=e.bal>0.004?'ยอดค้างชำระ':e.bal<-0.004?'ลูกค้าจ่ายเกินอยู่':'ไม่มียอดค้าง';
+ $('#cdPayBox').hidden=!(e.bal>0.004);$('#cdDel').hidden=Math.abs(e.bal)>=.005;
+ $('#cdList').innerHTML=e.rows.map(s=>{const d=new Date(s.t),tm=d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  return s.mode==='repay'?`<div class="bill"><header><b>${tm} · <span style="color:#2e7d32">รับชำระ ${fmt(s.amount)}</span></b><span><button class="btn sm" data-cv="${esc(s._id)}" data-day="${esc(s._day)}">ยกเลิก</button></span></header></div>`
+   :`<div class="bill"><header><b>${tm} · ขายเชื่อ ${fmt(s.total)}</b><span><button class="btn sm" data-cv="${esc(s._id)}" data-day="${esc(s._day)}">ยกเลิกบิล</button></span></header><p>${(s.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</p></div>`}).join('')||'<p class="empty">ยังไม่มีรายการ</p>'}
+$('#cdClose').onclick=()=>cdlg.close();
+$('#cdAll').onclick=()=>{const e=ledger()[cdId];if(e&&e.bal>0)$('#cdAmt').value=e.bal};
+$('#cdPay').onclick=async()=>{const e=ledger()[cdId];if(!e||busy)return;const amt=r2(num($('#cdAmt').value));
+ if(!(amt>0)){toast('ใส่จำนวนเงินที่รับชำระ');return}
+ if(amt>e.bal+0.004){toast('รับเกินยอดค้างไม่ได้ ยอดค้าง '+fmt(e.bal));return}
+ const now=new Date(),dk=dayKey(now);busy=true;
+ try{if(db){await db.collection('days/'+dk+'/sales').add({t:now.getTime(),mode:'repay',kind:'repay',cust:{id:e.id,name:e.name},amount:amt,items:[],total:0});if(subDay!==dk)subSales()}
+  else{(memo.sales[dk]??={})['r'+now.getTime()]={t:now.getTime(),mode:'repay',kind:'repay',cust:{id:e.id,name:e.name},amount:amt,items:[],total:0};refreshLocalSales()}
+  delete rawCache[dk];delete dayCache[dk];$('#cdAmt').value='';toast(`รับชำระ ${fmt(amt)} แล้ว`);if(onData)onData();renderCust();renderCreditView()}
+ catch(err){toast('บันทึกไม่สำเร็จ');console.error(err)}busy=false};
+$('#cdList').onclick=async e=>{const b=e.target.closest('button[data-cv]');if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
+ const c=ledger()[cdId],s=c&&c.rows.find(x=>x._id===b.dataset.cv);if(!s)return;b.disabled=true;
+ try{await voidSaleDoc(s._day,s);toast(s.mode==='repay'?'ยกเลิกรายการรับชำระแล้ว':'ยกเลิกบิลแล้ว ยอดค้างและสต็อกถูกแก้ให้');renderCust();renderCreditView()}catch(err){toast('ยกเลิกไม่สำเร็จ');b.disabled=false}};
+$('#cNew').onclick=()=>{nMode='add';$('#nT').textContent='เพิ่มลูกค้า';$('#nf').elements.name.value='';ndlg.showModal();$('#nf').elements.name.focus()};
+$('#cdRen').onclick=()=>{const e=ledger()[cdId];if(!e)return;nMode='ren';$('#nT').textContent='แก้ชื่อลูกค้า';$('#nf').elements.name.value=e.name;ndlg.showModal();$('#nf').elements.name.select()};
+$('#nCancel').onclick=()=>ndlg.close();
+$('#nf').onsubmit=async ev=>{ev.preventDefault();const name=$('#nf').elements.name.value.trim().slice(0,40);if(!name)return;
+ try{if(nMode==='add'){const c=await addCustomer(name);ndlg.close();toast(c&&c.existing?'มีชื่อนี้อยู่แล้ว':'เพิ่มลูกค้าแล้ว');renderCreditView()}
+  else{const dup=custList().find(x=>x.id!==cdId&&nameKey(x.name)===nameKey(name));if(dup){toast('มีลูกค้าชื่อนี้อยู่แล้ว');return}
+   if(db)await db.doc('customers/'+cdId).set({name});ndlg.close();if(credCust&&credCust.id===cdId)credCust.name=name;toast('แก้ชื่อแล้ว');renderCust();renderCreditView();renderCredPick()}}
+ catch(err){toast('บันทึกไม่สำเร็จ');console.error(err)}};
+$('#cdDel').onclick=async()=>{const e=ledger()[cdId];if(!e||Math.abs(e.bal)>=.005)return;
+ if(!$('#cdDel').dataset.sure){$('#cdDel').dataset.sure='1';$('#cdDel').textContent='กดอีกครั้งเพื่อลบ';return}
+ delete $('#cdDel').dataset.sure;$('#cdDel').textContent='ลบลูกค้า';
+ try{if(db)await db.doc('customers/'+cdId).delete();if(credCust&&credCust.id===cdId)credCust=null;cdlg.close();toast('ลบลูกค้าแล้ว');renderCreditView();renderCredPick();renderChange()}catch(err){toast('ลบไม่สำเร็จ')}};
+cdlg.addEventListener('close',()=>{const b=$('#cdDel');delete b.dataset.sure;b.textContent='ลบลูกค้า'});
+onData=()=>{renderCreditView();if(cdlg.open)renderCust();if(mode==='credit'){const c=credCust&&ledger()[credCust.id];renderCredPick()}};
+
+// settings (shop name, PromptPay)
 function applyShop(d){if(d)shop=d;$('#shopName').textContent=shop.name||'ร้านชำ';
  const ok=ppValid(shop.pp),b=$('#pay').querySelector('[data-m=qr]');b.hidden=!ok;
  if(!ok&&mode==='qr'){mode='cash';$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='cash'));$('#cashBox').hidden=false;$('#qrBox').hidden=true;renderChange()}}
 const setdlg=$('#setdlg'),setf=$('#setf');
-function openSet(){const f=setf.elements;f.name.value=shop.name||$('#shopName').textContent;f.pp.value=shop.pp||'';f.ppName.value=shop.ppName||'';f.foot.value=shop.foot||'';setdlg.showModal()}
+function openSet(){const f=setf.elements;f.name.value=shop.name||$('#shopName').textContent;f.pp.value=shop.pp||'';f.ppName.value=shop.ppName||'';setdlg.showModal()}
 $('#shopName').onclick=openSet;$('#setB').onclick=openSet;$('#setCancel').onclick=()=>setdlg.close();
 setf.onsubmit=async e=>{e.preventDefault();const f=setf.elements,pp=f.pp.value.replace(/\D/g,'');
  if(pp&&!ppValid(pp)){toast('เลขพร้อมเพย์ต้องเป็นเบอร์โทร 10 หลัก (ขึ้นต้น 0) หรือเลขบัตร 13 หลัก');return}
- setdlg.close();const n={...shop,name:f.name.value.trim()||'ร้านชำ',pp,ppName:f.ppName.value.trim(),foot:f.foot.value.trim()};applyShop(n);
+ setdlg.close();const n={...shop,name:f.name.value.trim()||'ร้านชำ',pp,ppName:f.ppName.value.trim()};applyShop(n);
  try{if(db)await db.doc('settings/shop').set(n);toast('บันทึกการตั้งค่าแล้ว')}catch(err){toast('บันทึกไม่สำเร็จ');console.error(err)}};
 
 function renderAll(){renderCats();renderGrid();renderCart();renderStock();if($('#sum').classList.contains('on'))renderSum()}
@@ -3193,7 +3307,7 @@ const L=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){note('บันทึกลงเครื่องไม่ได้ (พื้นที่เต็มหรือเปิดแบบส่วนตัว) ข้อมูลอาจหาย')}};
 const snapDoc=p=>({id:p.split('/').pop(),exists:p in S,data:()=>S[p],metadata:{fromCache:false}});
 const snapCol=c=>{const docs=Object.keys(S).filter(k=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(snapDoc);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}};
-const emit=()=>{save();L.forEach(l=>l.cb(l.col?snapCol(l.p):snapDoc(l.p)))};
+const emit=()=>{save();L.forEach(l=>l.cb(l.col?snapCol(l.p):snapDoc(l.p)));try{onData&&onData()}catch(e){console.error(e)}};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const docRef=p=>({id:p.split('/').pop(),path:p,
  get:async()=>snapDoc(p),set:async d=>{const pv=S[p];S[p]=JSON.parse(JSON.stringify(d));emit();onWrite(p,pv,S[p])},
@@ -3259,6 +3373,9 @@ function onWrite(p,prev,cur){if(!SY.enabled)return;let m;
    if(i>=0){SY.q[i].row={...SY.q[i].row,...row};saveSY();chip();kick()}else enq({k:'up',t:'products',row})}
   const ds=Math.round((+cur.stock||0)-(+prev?.stock||0));if(ds)enq({k:'mv',id:uuid(),p:id,d:ds,why:prev?'edit':'new'});return}
  if(m=p.match(SALE_RE)){if(!isUuid(m[2]))return;if(!cur){enq({k:'del',t:'sales',id:m[2]});return}if(!prev)enq({k:'ins',t:'sales',id:m[2],day:m[1]});return}
+ if(m=p.match(/^customers\/(.+)$/)){const key='cust:'+m[1];if(!cur){SY.q=SY.q.filter(o=>!(o.k==='up'&&o.t==='settings'&&o.key===key&&!inflight.includes(o)));enq({k:'del',t:'cust',id:m[1]});return}
+  SY.q=SY.q.filter(o=>!(o.k==='del'&&o.t==='cust'&&o.id===m[1]&&!inflight.includes(o)));
+  const i=SY.q.findIndex(o=>o.k==='up'&&o.t==='settings'&&o.key===key&&!inflight.includes(o));if(i<0)enq({k:'up',t:'settings',key});else{saveSY();kick()}return}
  if(m=p.match(/^settings\/(shop|holds)$/)){if(!cur)return;const i=SY.q.findIndex(o=>o.k==='up'&&o.t==='settings'&&o.key===m[1]&&!inflight.includes(o));if(i<0)enq({k:'up',t:'settings',key:m[1]})}}
 function kick(){clearTimeout(kickT);kickT=setTimeout(syTick,500)}
 
@@ -3272,9 +3389,10 @@ const plain=o=>o.k==='up'&&o.t==='products'&&!o.row._img&&o.row.img_path===undef
 function saleRow(o){const d=S[`days/${o.day}/sales/${o.id}`];return d?{id:o.id,day:o.day,t:Math.round(d.t),no:d.no==null?null:d.no,data:d}:null}
 async function send(b){const op=b[0];let r;
  if(op.k==='mv')r=await http('/rest/v1/rpc/apply_move',{method:'POST',json:{m_id:op.id,p_id:op.p,d:op.d,why:op.why||''}});
+ else if(op.k==='del'&&op.t==='cust')r=await http(`/rest/v1/settings?key=eq.${encodeURIComponent('cust:'+op.id)}`,{method:'DELETE'});
  else if(op.k==='del')r=await http(`/rest/v1/${op.t}?id=eq.${encodeURIComponent(op.id)}`,{method:'DELETE'});
  else if(op.k==='ins'){const rows=b.map(saleRow).filter(Boolean);if(!rows.length)return;r=await http('/rest/v1/sales?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},json:rows})}
- else if(op.t==='settings'){const v=S['settings/'+op.key];if(v==null)return;r=await http('/rest/v1/settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:[{key:op.key,value:v,updated_at:new Date().toISOString()}]})}
+ else if(op.t==='settings'){const v=op.key.startsWith('cust:')?S['customers/'+op.key.slice(5)]:S['settings/'+op.key];if(v==null)return;r=await http('/rest/v1/settings?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:[{key:op.key,value:v,updated_at:new Date().toISOString()}]})}
  else{if(op.row._img)await uploadImg(op);
   r=await http('/rest/v1/products?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},json:b.map(o=>({...strip(o.row),updated_at:new Date().toISOString()}))})}
  if(!r.ok){if(r.status>=500||r.status===429||r.status===408)throw new Error('http '+r.status);SY.dead++;console.error('sync dropped',op,await r.text())}}
@@ -3287,9 +3405,9 @@ async function flush(){if(!SY.enabled||!SY.auth||syBusy)return;syBusy=true;
 // ---- pull
 const imgWait=[];
 async function pull(){
- const prods=await getJ('/rest/v1/products?select=*&limit=1000'),sets=await getJ('/rest/v1/settings?select=key,value&limit=100');
+ const prods=await getJ('/rest/v1/products?select=*&limit=1000'),sets=await getJ('/rest/v1/settings?select=key,value&limit=1000');
  const pend={},pendUp=new Set(),pendSet=new Set(),pendIns=new Set(),pendDel=new Set();
- for(const o of SY.q){if(o.k==='mv')pend[o.p]=(pend[o.p]||0)+o.d;if(o.t==='products'&&(o.k==='up'||o.k==='del'))pendUp.add(o.row?o.row.id:o.id);if(o.t==='settings')pendSet.add(o.key);if(o.k==='ins')pendIns.add(o.id);if(o.k==='del'&&o.t==='sales')pendDel.add(o.id)}
+ for(const o of SY.q){if(o.k==='mv')pend[o.p]=(pend[o.p]||0)+o.d;if(o.t==='products'&&(o.k==='up'||o.k==='del'))pendUp.add(o.row?o.row.id:o.id);if(o.t==='settings')pendSet.add(o.key);if(o.t==='cust')pendSet.add('cust:'+o.id);if(o.k==='ins')pendIns.add(o.id);if(o.k==='del'&&o.t==='sales')pendDel.add(o.id)}
  let ch=false;const seen=new Set();
  for(const r of prods){const id=r.id;seen.add(id);if(pendUp.has(id))continue;const k='products/'+id,loc=S[k];
   const doc={name:r.name,price:+r.price,cost:+r.cost,stock:Math.round(+r.stock||0)+(pend[id]||0),cat:r.cat,code:r.code,fav:!!r.fav,t:+r.t};
@@ -3300,7 +3418,10 @@ async function pull(){
   if(r.img_path&&SY.imgp[id]!==r.img_path&&!imgWait.some(x=>x[0]===id))imgWait.push([id,r.img_path])}
  const nLocal=Object.keys(S).filter(k=>k.startsWith('products/')).length;
  if(prods.length<1000&&!(prods.length===0&&nLocal>0)){for(const k of Object.keys(S))if(k.startsWith('products/')){const id=k.slice(9);if(!seen.has(id)&&!pendUp.has(id)){delete S[k];ch=true}}}
- for(const s of sets){if(!['shop','holds'].includes(s.key)||pendSet.has(s.key))continue;const k='settings/'+s.key;if(canon(S[k])!==canon(s.value)){S[k]=s.value;ch=true}}
+ const seenC=new Set();
+ for(const s of sets){if(s.key.startsWith('cust:')){const id=s.key.slice(5);seenC.add(id);if(pendSet.has(s.key))continue;const k='customers/'+id;if(canon(S[k])!==canon(s.value)){S[k]=s.value;ch=true}continue}
+  if(!['shop','holds'].includes(s.key)||pendSet.has(s.key))continue;const k='settings/'+s.key;if(canon(S[k])!==canon(s.value)){S[k]=s.value;ch=true}}
+ if(sets.length<1000){for(const k of Object.keys(S))if(k.startsWith('customers/')){const id=k.slice(10);if(!seenC.has(id)&&!pendSet.has('cust:'+id)){delete S[k];ch=true}}}
  // sales: new ones since cursor (with 10 min overlap)
  let cur=SY.cursor?new Date(new Date(SY.cursor).getTime()-6e5).toISOString():'1970-01-01T00:00:00Z',maxC=SY.cursor||'',more=true;
  while(more){const rows=await getJ(`/rest/v1/sales?select=id,day,created_at,data&created_at=gt.${encodeURIComponent(cur)}&order=created_at.asc&limit=1000`);
@@ -3355,10 +3476,12 @@ document.getElementById('migBody').onclick=async e=>{const b=e.target.closest('b
   if(m==='up'){const ids=Object.keys(S).filter(k=>k.startsWith('products/')).map(k=>k.slice(9));
    for(const id of ids){const d=S['products/'+id],row=prodRow(id,d);if(okImg2(d.img))row._img=1;SY.q.push({k:'up',t:'products',row})}
    for(const key of ['shop','holds'])if(S['settings/'+key])SY.q.push({k:'up',t:'settings',key});
+   for(const k of Object.keys(S))if(k.startsWith('customers/'))SY.q.push({k:'up',t:'settings',key:'cust:'+k.slice(10)});
    for(const s of sales)SY.q.push({k:'ins',t:'sales',id:s.id,day:s.day});
    for(const id of ids){const st=Math.round(+S['products/'+id].stock||0);if(st)SY.q.push({k:'mv',id:uuid(),p:id,d:st,why:'migrate'})}}
   else{for(const s of (m==='merge'?sales:[]))SY.q.push({k:'ins',t:'sales',id:s.id,day:s.day});
-   for(const k of Object.keys(S)){if(k.startsWith('products/')||k==='settings/shop'||k==='settings/holds'||(m==='down'&&SALE_RE.test(k)))delete S[k]}}
+   if(m==='merge')for(const k of Object.keys(S))if(k.startsWith('customers/'))SY.q.push({k:'up',t:'settings',key:'cust:'+k.slice(10)});
+   for(const k of Object.keys(S)){if(k.startsWith('products/')||(m==='down'&&k.startsWith('customers/'))||k==='settings/shop'||k==='settings/holds'||(m==='down'&&SALE_RE.test(k)))delete S[k]}}
   SY.enabled=true;saveSY();emit();migdlg.close();chip();toast(m==='up'?'กำลังย้ายข้อมูลขึ้นระบบ…':'กำลังดึงข้อมูลจากระบบ…');syState='wait';syTick();startSync2()}
  catch(err){console.error(err);toast('ย้ายข้อมูลไม่สำเร็จ ข้อมูลเดิมยังอยู่ครบ');b.disabled=false}};
 let syStarted=false;function startSync2(){if(syStarted)return;syStarted=true;startSync()}
@@ -3373,8 +3496,12 @@ db.collection('products').onSnapshot(s=>{
  renderAll()});
 db.doc('settings/shop').onSnapshot(s=>applyShop(s.exists?s.data():{}));
 db.doc('settings/holds').onSnapshot(s=>{holds=s.exists&&Array.isArray(s.data().list)?s.data().list:[];renderHold()});
-storageInfo=()=>{const used=JSON.stringify(S).length;const cut=dayKey(new Date(Date.now()-120*864e5));let old=0;for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&m[1]<cut)old++}return{used,pct:Math.round(used/5e6*100),old,lastBackup:S['settings/backup']?.at}};
-compactOld=()=>{const cut=dayKey(new Date(Date.now()-120*864e5)),by={};for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&m[1]<cut)(by[m[1]]??=[]).push(k)}let n=0;for(const d in by){const a=aggFull(by[d].map(k=>S[k]));S['summary/'+d]={...a,compacted:true};by[d].forEach(k=>{delete S[k];n++})}emit();return n};
+const credDays=()=>{const s=new Set();for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&(S[k].mode==='credit'||S[k].mode==='repay'))s.add(m[1])}return s};
+creditAll=()=>{const out=[];for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\/(.+)$/);if(m){const d=S[k];if(d&&(d.mode==='credit'||d.mode==='repay'))out.push({...d,_id:m[2],_day:m[1]})}}return out};
+custAll=()=>{const o={};for(const k in S)if(k.startsWith('customers/'))o[k.slice(10)]=S[k];return o};
+document.body.classList.add('hascredit');
+storageInfo=()=>{const cd=credDays();const used=JSON.stringify(S).length;const cut=dayKey(new Date(Date.now()-120*864e5));let old=0;for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&m[1]<cut&&!cd.has(m[1]))old++}return{used,pct:Math.round(used/5e6*100),old,lastBackup:S['settings/backup']?.at}};
+compactOld=()=>{const cd=credDays(),cut=dayKey(new Date(Date.now()-120*864e5)),by={};for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&m[1]<cut&&!cd.has(m[1]))(by[m[1]]??=[]).push(k)}let n=0;for(const d in by){const a=aggFull(by[d].map(k=>S[k]));S['summary/'+d]={...a,compacted:true};by[d].forEach(k=>{delete S[k];n++})}emit();return n};
 subSales();
 $('#note').onclick=()=>{if(S['settings/meta']){delete S['settings/meta'];save()}note('')};
 }
