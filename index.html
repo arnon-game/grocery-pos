@@ -2982,8 +2982,11 @@ async function exportCsv(){const ks=rangeKeys();if(ks.length>400){toast('เล�
   for(const s of [...arr].sort((a,b)=>a.t-b.t)){const tm=new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
    (s.items||[]).forEach((i,ix)=>rows.push([k,tm,s.no?pad4(s.no):'',modeName[s.mode]||s.mode,i.name,i.qty,i.price,i.price*i.qty,ix===0?(s.disc||0):'',ix===0?s.total:'']))}
   if(!arr.length&&storageInfo){const a=await dayAgg(k);if(a.n)rows.push([k,'','','(สรุปรายวัน บิลถูกย่อแล้ว)','',a.n+' บิล','','','',a.total])}}
- const blob=new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ยอดขาย-${ks[0]}-ถึง-${ks[ks.length-1]}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดไฟล์ CSV แล้ว')}
+ const text='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),fn=`ยอดขาย-${ks[0]}-ถึง-${ks[ks.length-1]}.csv`;
+ try{const dl=window.claude?.use?await window.claude.use('downloads'):null;
+  if(dl){await dl.save({filename:fn,data:text});toast('บันทึกไฟล์ CSV แล้ว');return}}catch(e){console.error(e);toast('ไม่ได้บันทึกไฟล์');return}
+ const blob=new Blob([text],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดไฟล์ CSV แล้ว')}
 $('#csvB').onclick=exportCsv;
 function renderStor(){const el=$('#stor');if(!storageInfo){el.hidden=true;return}const si=storageInfo();el.hidden=false;
  const days=si.lastBackup?Math.floor((Date.now()-si.lastBackup)/864e5):null;
