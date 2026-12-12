@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ระบบขายหน้าร้านชำ</title>
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#0D47A1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="ระบบขายหน้าร้าน (POS) สำหรับร้านชำ ใช้บนมือถือหรือแท็บเล็ต กดเลือกสินค้าลงตะกร้า คิดเงินและทอนเงิน ตัดสต็อกอัตโนมัติ เตือนของใกล้หมด และสรุปยอดขายรายวัน หน้าตาเป็นแถบสีแดงแบบป้ายร้าน ปุ่มสินค้าเป็นการ์ดใหญ่ คล้ายเครื่องคิดเงินหน้าร้าน">
@@ -181,12 +181,109 @@ nav .badge{background:var(--warn);color:#fff}
 .mbar,.go{background:var(--red)}
 .quick button{background:light-dark(#eef1f3,#2a3036)}
 #sell.on{grid-template-columns:minmax(0,1fr) 380px}
+/* blue friendly theme (navy #0D47A1, blue #1976D2, cyan #00BCD4, orange #FF9800 only for total bar) */
+:root{color-scheme:light;--bg:#F0F4F8;--card:#fff;--ink:#17263a;--mute:#5b6b7e;--line:#d9e2ec;--red:#0D47A1;--blue:#1976D2;--cy:#00BCD4;--org:#FF9800;--redk:#B3261E;--warn:#B3261E;--yel:#e3f0fb;--ok:#0D47A1;--soft:#eaf2fb}
+body{background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top{padding:8px 16px}
+.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--red);color:#fff}
+.top h1{font-size:clamp(20px,3.4vw,26px)}
+nav button[aria-current=true]{color:var(--red);box-shadow:inset 0 -3px 0 var(--blue);background:var(--bg)}
+nav .badge{background:var(--redk)}
+.btn{border-color:var(--line)}
+.btn.pri,.btn.scan,.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.tb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 12px;font-size:13px;font-weight:600;position:relative;color:var(--ink)}
+.btn.scan{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 16px;font-size:14px}
+.bdg{position:absolute;top:2px;inset-inline-end:2px;background:var(--redk);color:#fff;border-radius:99px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.sbar{display:flex;gap:8px;align-items:stretch;margin-bottom:12px;flex-wrap:wrap}
+.sbar input{flex:1 1 220px;min-height:56px}
+#sell.on{display:block}
+.rail{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.rb{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:48px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:15px;color:var(--ink)}
+.rb[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--red);font-weight:700}
+.rb svg{color:var(--blue);flex:none}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--soft);border:1.5px solid #bcd6f1;border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:15px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.p{padding:12px;border-radius:16px;gap:6px;min-height:132px;box-shadow:0 1px 2px #0d47a114}
+.p .pt{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.p .ci{width:38px;height:38px;border-radius:11px;background:var(--soft);color:var(--blue);display:grid;place-items:center}
+.p .stk{position:static;font-size:12.5px;padding:2px 9px;border-radius:99px;background:#eef2f6;color:var(--mute);font-weight:600;white-space:nowrap}
+.p.low .stk,.p.out .stk,.p:disabled .stk{background:#fdecea;color:var(--warn)}
+.p b{margin-top:2px;font-size:16.5px;line-height:1.3}
+.p .pr{color:var(--red);font-size:23px}
+.p .plus{border-color:var(--blue);color:var(--blue);background:#fff}
+.p:active .plus{background:var(--blue);color:#fff}
+.p.fav{border-color:var(--org);background:#fffaf0}.p.fav .plus{color:var(--org);border-color:var(--org)}
+.p .q{background:var(--red)}
+.p:disabled{opacity:.55}
+.cart{border-radius:18px;border:1.5px solid var(--line)}
+.cart h2{font-size:19px}
+.cart h2 button{color:var(--mute)}
+.ln{grid-template-columns:minmax(0,1fr) auto}
+.ln .n small{font-size:14px}
+.stp{background:#fff}.stp button{color:var(--red)}
+.sumrow{margin-top:8px}
+.discrow{display:flex;justify-content:space-between;align-items:center;margin:6px 0;color:var(--mute);font-size:16px}
+.discrow b{color:var(--ink)}
+#discBox{display:flex;gap:8px;margin-bottom:8px}
+#discBox input{flex:1}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{padding:8px 16px;min-height:48px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.totbar{display:flex;justify-content:space-between;align-items:center;background:var(--org);color:#1d1300;border-radius:14px;padding:12px 16px;margin:10px 0;border-top:0}
+.totbar span{font-weight:700;font-size:20px}
+.totbar strong{font-size:38px;line-height:1.1;color:#1d1300}
+.total,.total strong{all:unset}
+.pay button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.pay button[hidden]{display:none}
+.pay button{white-space:nowrap;font-size:15px;padding:0 6px}
+.quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#fff;border:1.5px solid var(--line);color:var(--ink);font-size:16px;line-height:1.25;padding:6px 2px}
+.quick button small{font-size:12.5px;color:var(--mute);font-weight:500}
+.quick button.on{background:var(--soft);border-color:var(--blue)}
+.quick button:disabled{opacity:.4}
+.chg strong{color:var(--red)}.chg.short strong{color:var(--redk)}
+#qrBox{text-align:center}
+#qrImg svg{width:min(240px,70%);height:auto;border:1.5px solid var(--line);border-radius:12px;padding:6px;background:#fff}
+#qrInfo{font-weight:700;margin:6px 0 0}
+.hint{color:var(--mute);font-size:14px;margin:6px 0}
+.mbar,.go{background:var(--red)}
+#note{background:var(--yel);color:var(--ink)}
+.rng{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rng .sp{flex:1}
+.rng input[type=date]{width:auto;min-width:0}
+.kpi .big{background:var(--red);border-color:var(--red)}
+.day i{background:#9fc3ea}.day.today i{background:var(--red)}
+.stor{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:15px}
+.stor p{margin:6px 0}
+.warnt{color:var(--warn);font-weight:600}
+#sMsg.big{font-size:22px}
+#hdlg,#hodlg{width:min(640px,96vw)}
+#hList,#holdList{display:grid;gap:8px;max-height:55vh;overflow:auto}
+.bill header span{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--soft);color:var(--red)}
+#rcpt{display:none}
+@media(min-width:861px){
+ #sell.on{display:grid;grid-template-columns:112px minmax(0,1fr) 390px;grid-template-areas:"bar bar bar" "rail main cart";gap:0 16px;align-items:start}
+ .sbar{grid-area:bar}.rail{grid-area:rail}.smain{grid-area:main}.cart{grid-area:cart;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+ .rail{flex-direction:column;overflow:visible;position:sticky;top:12px;padding:0;margin:0}
+ .rb{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:12px 4px;min-height:84px;font-size:14px;line-height:1.2}
+ .rb svg{width:28px;height:28px}
+}
+@media(max-width:860px){.btn.tb span:not(.bdg){font-size:12px}.sbar input{flex-basis:100%}.btn.tb,.btn.scan{flex:1}}
+@media print{body>*:not(#rcpt){display:none!important}dialog{display:none!important}
+ #rcpt{display:block!important;width:72mm;margin:0 auto;font:13px/1.45 "Noto Sans Thai",sans-serif;color:#000;background:#fff}
+ #rcpt h2{text-align:center;margin:0 0 4px;font-size:18px}#rcpt .c{text-align:center;margin:2px 0}
+ #rcpt hr{border:0;border-top:1px dashed #000;margin:6px 0}
+ #rcpt .r{display:flex;justify-content:space-between;gap:8px}#rcpt .b{font-weight:700;font-size:16px}
+ body{background:#fff}}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
- <div class="top"><h1><button id="shopName" title="แก้ชื่อร้าน">ร้านชำ</button></h1><span class="clock" id="clock"></span></div>
+ <div class="top"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1-5h14l1 5 M4 9h16v11H4z M9 20v-6h6v6"/></svg></span><h1><button id="shopName" title="ตั้งค่าร้าน">ร้านชำ</button></h1><span class="clock" id="clock"></span><button class="btn sm" id="setB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg> ตั้งค่า</button></div>
  <nav>
   <button data-v="sell" aria-current="true">ขาย</button>
   <button data-v="stock">สินค้า &amp; สต็อก<span class="badge" id="lowBadge" hidden></span></button>
@@ -196,26 +293,31 @@ nav .badge{background:var(--warn);color:#fff}
 <div id="note"></div>
 <main>
  <section id="sell" class="view on">
-  <div>
-   <div class="bar">
-    <input type="search" id="q" placeholder="ค้นหาสินค้า หรือยิงบาร์โค้ดแล้วกด Enter" autocomplete="off">
-    <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>สแกนบาร์โค้ด</button>
-   </div>
-   <div class="chips" id="cats"></div>
-   <div class="grid" id="grid"><p class="empty">กำลังโหลดสินค้า…</p></div>
+  <div class="sbar">
+   <input type="search" id="q" placeholder="ค้นหาสินค้า / สแกนบาร์โค้ด" autocomplete="off">
+   <button class="btn tb" id="holdB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg><span>พักบิล</span><span class="bdg" id="holdN" hidden></span></button>
+   <button class="btn tb" id="histB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2"/></svg><span>ประวัติการขาย</span></button>
+   <button class="btn tb" id="priceB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9z M16 8h.01"/></svg><span>ตรวจราคา</span></button>
+   <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>สแกนบาร์โค้ด</span></button>
   </div>
+  <div class="rail" id="cats"></div>
+  <div class="smain"><div id="ptb"></div><div class="grid" id="grid"><p class="empty">กำลังโหลดสินค้า…</p></div></div>
   <aside class="cart" id="cart">
-   <h2><span id="cartT">รายการปัจจุบัน</span> <button id="clr">ล้างรายการ</button></h2>
+   <h2><span id="cartT">รายการขาย</span> <button id="clr">ล้างรายการ</button></h2>
    <div class="lines" id="lines"></div>
-   <div class="sumrow"><span>จำนวนรวม</span><span id="cnt">0 ชิ้น</span></div>
-   <div class="total"><span>ยอดรวมทั้งสิ้น</span><strong id="tot">฿0</strong></div>
-   <div class="pay" id="pay"><button data-m="cash" aria-pressed="true">เงินสด</button><button data-m="transfer" aria-pressed="false">โอน / พร้อมเพย์</button></div>
+   <div class="sumrow"><span>รวม</span><span id="cnt">0 ชิ้น</span></div>
+   <div class="discrow"><span>ส่วนลด: <b id="discV">฿0</b></span><button class="btn sm" id="discB">+ ใส่ส่วนลด</button></div>
+   <div id="discBox" hidden><div class="seg" id="discSeg"><button data-dt="baht" aria-pressed="true">บาท</button><button data-dt="pct" aria-pressed="false">%</button></div><input type="number" id="discIn" min="0" step="any" inputmode="decimal" placeholder="จำนวนส่วนลด"></div>
+   <div class="totbar"><span>ยอดรวม:</span><strong id="tot">฿0</strong></div>
+   <div class="pay" id="pay"><button data-m="cash" aria-pressed="true">เงินสด</button><button data-m="qr" aria-pressed="false" hidden>QR พร้อมเพย์</button><button data-m="transfer" aria-pressed="false">โอน / บัญชี</button></div>
    <div class="cash" id="cashBox">
-    <label for="paid">รับเงินมา</label>
-    <input type="number" id="paid" inputmode="numeric" min="0" placeholder="พอดี">
     <div class="quick" id="quick"></div>
+    <label for="paid">หรือพิมพ์จำนวนเงินที่รับมา</label>
+    <input type="number" id="paid" inputmode="numeric" min="0" placeholder="พอดี">
     <div class="chg" id="chg"><span>ทอน</span><strong>฿0</strong></div>
    </div>
+   <div id="qrBox" hidden><div id="qrImg"></div><p id="qrInfo"></p><p class="hint">ระบบไม่รู้ว่าลูกค้าโอนแล้วหรือยัง ให้ดูเงินเข้าในแอปธนาคารก่อนกดยืนยัน</p></div>
+   <label class="chk"><input type="checkbox" id="prtChk"> พิมพ์ใบเสร็จหลังคิดเงิน</label>
    <button class="go" id="go" disabled>คิดเงิน</button>
   </aside>
   <button class="mbar" id="mbar"><span id="mcnt">ตะกร้าว่าง</span><span id="mtot">฿0</span></button>
@@ -236,13 +338,21 @@ nav .badge{background:var(--warn);color:#fff}
  </section>
 
  <section id="sum" class="view">
+  <div class="rng">
+   <div class="seg" id="rngSeg"><button data-r="1" aria-pressed="false">วันนี้</button><button data-r="7" aria-pressed="true">7 วัน</button><button data-r="30" aria-pressed="false">30 วัน</button><button data-r="c" aria-pressed="false">เลือกวันที่</button></div>
+   <span id="rngCustom" hidden><input type="date" id="rFrom"> <span>ถึง</span> <input type="date" id="rTo"></span>
+   <span class="sp"></span>
+   <button class="btn sm" id="csvB">ส่งออก CSV</button>
+   <button class="btn sm" id="histB2">ดูประวัติการขาย</button>
+  </div>
+  <h2 class="sec" id="rngT"></h2>
   <div class="kpi" id="kpi"></div>
   <div class="cols">
-   <div><h2 class="sec">ยอดขาย 7 วันล่าสุด</h2><div class="days" id="days"></div></div>
-   <div class="top5"><h2 class="sec">ขายดีวันนี้</h2><div id="top"></div></div>
+   <div><h2 class="sec">ยอดขายรายวัน</h2><div class="days" id="days"></div></div>
+   <div class="top5"><h2 class="sec">ขายดี</h2><div id="top"></div></div>
   </div>
-  <h2 class="sec">บิลวันนี้</h2>
-  <div id="bills"></div>
+  <p class="hint">ทุกบิลถูกเก็บไว้และไม่ถูกลบเอง เลือกช่วงวันที่ดูย้อนหลังได้ ถ้าจะเก็บให้ปลอดภัย ให้ส่งออก CSV และสำรองข้อมูลเป็นประจำ</p>
+  <div id="stor" class="stor" hidden></div>
  </section>
 </main>
 
@@ -257,6 +367,7 @@ nav .badge{background:var(--warn);color:#fff}
   <label>หมวด<input type="text" name="cat" list="catList" maxlength="30" placeholder="เช่น เครื่องดื่ม"></label>
   <label>บาร์โค้ด<span class="cw"><input type="text" name="code" maxlength="40" inputmode="numeric" placeholder="ไม่ใส่ก็ได้"><button type="button" class="btn" id="scanForm" aria-label="สแกนบาร์โค้ด"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></button></span></label>
  </div>
+ <label class="chk"><input type="checkbox" name="fav"> ★ แสดงในหมวด “ยอดนิยม” (สินค้าขายประจำ)</label>
  <label class="chk"><input type="checkbox" name="trk"> นับสต็อกสินค้านี้ (ถ้าติ๊ก ของหมดแล้วจะกดขายไม่ได้)</label>
  <datalist id="catList"></datalist>
  <div class="acts"><button type="button" class="btn del" id="pDel" hidden>ลบสินค้า</button><button type="button" class="btn" id="pCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
@@ -267,12 +378,6 @@ nav .badge{background:var(--warn);color:#fff}
  <p style="margin:0;color:var(--mute)">คงเหลือตอนนี้ <b id="rNow"></b></p>
  <div class="f"><label>จำนวนที่รับเข้า<input type="number" name="n" min="1" step="1" required inputmode="numeric"></label></div>
  <div class="acts"><button type="button" class="btn" id="rCancel">ยกเลิก</button><button class="btn pri">เพิ่มสต็อก</button></div>
-</form></dialog>
-
-<dialog id="ndlg"><form id="nf" method="dialog">
- <h3>ชื่อร้าน</h3>
- <div class="f"><label>ชื่อที่แสดงบนหัวจอ<input type="text" name="n" maxlength="40" required></label></div>
- <div class="acts"><button type="button" class="btn" id="nCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
 </form></dialog>
 
 <dialog id="sdlg"><div class="sc">
@@ -292,8 +397,2333 @@ nav .badge{background:var(--warn);color:#fff}
  <div id="sNew" hidden><button class="btn pri" id="sAdd">+ เพิ่มเป็นสินค้าใหม่</button></div>
  <div class="acts"><label class="btn" id="sPhotoL">ถ่ายรูปบาร์โค้ด<input type="file" accept="image/*" capture="environment" id="sPhoto" hidden></label><button class="btn pri" id="sClose">เสร็จ</button></div>
 </div></dialog>
+<dialog id="hodlg"><div class="sc">
+ <h3>พักบิล</h3>
+ <button class="btn pri" id="holdNow">พักบิลปัจจุบัน</button>
+ <div id="holdList"></div>
+ <div class="acts"><button class="btn" id="holdClose">ปิด</button></div>
+</div></dialog>
+
+<dialog id="hdlg"><div class="sc">
+ <h3>ประวัติการขาย</h3>
+ <div class="rng"><button class="btn sm" id="hPrev" aria-label="วันก่อนหน้า">‹</button><input type="date" id="hDate"><button class="btn sm" id="hNext" aria-label="วันถัดไป">›</button><button class="btn sm" id="hToday">วันนี้</button></div>
+ <p id="hSum" class="hint"></p>
+ <div id="hList"></div>
+ <div class="acts"><button class="btn pri" id="hClose">ปิด</button></div>
+</div></dialog>
+
+<dialog id="setdlg"><form id="setf" method="dialog">
+ <h3>ตั้งค่าร้าน</h3>
+ <div class="f"><label>ชื่อร้าน<input type="text" name="name" maxlength="40" required></label></div>
+ <div class="f"><label>เลขพร้อมเพย์ (เบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก)<input type="text" name="pp" inputmode="numeric" maxlength="20" placeholder="ไม่ใส่ก็ได้ ถ้าไม่ใส่จะไม่มีปุ่ม QR"></label></div>
+ <div class="f"><label>ชื่อบัญชีที่แสดงใต้ QR (ไม่ใส่ก็ได้)<input type="text" name="ppName" maxlength="40"></label></div>
+ <div class="f"><label>ข้อความท้ายใบเสร็จ (ไม่ใส่ก็ได้)<input type="text" name="foot" maxlength="60" placeholder="เช่น ขอบคุณที่อุดหนุน"></label></div>
+ <p class="hint">เลขพร้อมเพย์เก็บไว้กับข้อมูลร้านนี้ ใช้สร้าง QR ตามยอดบิล ควรลองโอนจริงจำนวนน้อยก่อนใช้งาน</p>
+ <div class="acts"><button type="button" class="btn" id="setCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
+</form></dialog>
+<div id="rcpt"></div>
 <div id="toast" role="status"></div>
 
+<script>/* qrcode-generator (c) Kazuhiko Arase, MIT license */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -333,21 +2763,47 @@ function beep(ok=true){audioOn();if(!ac)return;try{const t=ac.currentTime,pl=(f,
  if(navigator.vibrate)try{navigator.vibrate(ok?50:[80,60,80])}catch(e){}}
 
 // ---------- sell ----------
+const IC={"star": "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", "all": "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z", "drink": "M10 2h4v3l2 3v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8l2-3z M8 12h8", "snack": "M6 3h12l-1 18H7z M6 8h12", "cookie": "M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5z M8 12h.01 M12 16h.01 M15 11h.01", "jar": "M8 3h8v3H8z M7 6h10v15H7z M7 11h10", "bowl": "M3 11h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z M8 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4", "sack": "M8 3h8l-1 4 3 3v10H6V10l3-3z", "can": "M7 4h10v16H7z M7 8h10 M7 16h10", "home": "M3 11l9-8 9 8 M5 10v10h14V10", "snow": "M12 2v20 M4 7l16 10 M20 7L4 17", "box": "M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10", "tag": "M3 12l9-9h8v8l-9 9z M16 8h.01", "hold": "M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6", "hist": "M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2", "scan": "M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8", "store": "M4 9l1-5h14l1 5 M4 9h16v11H4z M9 20v-6h6v6", "gear": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"};
+const svg=(d,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const catIc=c=>{c=c||'';return IC[/เครื่องดื่ม/.test(c)?'drink':/ขนมซอง/.test(c)?'snack':/ขนม/.test(c)?'cookie':/เครื่องปรุง/.test(c)?'jar':/บะหมี่/.test(c)?'bowl':/กระป๋อง/.test(c)?'can':/ข้าว|น้ำตาล|น้ำมัน/.test(c)?'sack':/ของใช้/.test(c)?'home':/สด|แช่เย็น/.test(c)?'snow':'box']};
+const FAV='★',modeName={cash:'เงินสด',qr:'พร้อมเพย์ QR',transfer:'โอน'};
+let pickMode=false,disc={t:'baht',v:0},holds=[],shop={},storageInfo=null,compactOld=null,rawCache={},dayCache={},catInit=false;
+const pad4=n=>String(n).padStart(4,'0');
+const nextNo=()=>todaySales.reduce((m,s)=>Math.max(m,s.no||0),0)+1;
+
 function renderCats(){
  const cs=[...new Set(list().map(p=>p.cat).filter(Boolean))];
- if(cat&&!cs.includes(cat))cat='';
- $('#cats').innerHTML=['',...cs].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'ทั้งหมด'}</button>`).join('');
+ if(cat&&cat!==FAV&&!cs.includes(cat))cat='';
+ if(!catInit&&Object.keys(P).length){catInit=true;if(Object.values(P).some(p=>p.fav))cat=FAV}
+ const rb=(c,ic,label)=>`<button class="rb" data-c="${esc(c)}" aria-pressed="${c===cat}">${svg(ic,26)}<span>${esc(label)}</span></button>`;
+ $('#cats').innerHTML=rb(FAV,IC.star,'ยอดนิยม')+rb('',IC.all,'ทั้งหมด')+cs.map(c=>rb(c,catIc(c),c)).join('');
  $('#catList').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
 }
-$('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderCats();renderGrid()};
+$('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;pickMode=false;renderCats();renderGrid()};
 function renderGrid(){
  const q=$('#q').value.trim().toLowerCase();
- const ps=list().filter(p=>(!cat||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q)));
+ const nfav=Object.values(P).filter(p=>p.fav).length;
+ const ps=list().filter(p=>(pickMode||cat===''||(cat===FAV?p.fav:p.cat===cat))&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q)));
+ const tb=$('#ptb');
+ if(pickMode)tb.innerHTML=`<div class="pbar"><span>แตะสินค้าเพื่อเพิ่มหรือเอาออกจากยอดนิยม (ตอนนี้ ${nfav} รายการ)</span><button class="btn pri sm" id="pickDone">เสร็จ</button></div>`;
+ else if(cat===FAV)tb.innerHTML=`<div class="pbar"><span>สินค้าที่ขายประจำของร้าน</span><span><button class="btn sm" id="pickOn">+ เลือกสินค้ายอดนิยม</button> <button class="btn sm" id="pickAuto">เติมจากยอดขายจริง</button></span></div>`;
+ else tb.innerHTML='';
  if(!Object.keys(P).length){$('#grid').innerHTML=`<p class="empty">ยังไม่มีสินค้า ไปที่แท็บ “สินค้า &amp; สต็อก” เพื่อเพิ่มสินค้าก่อน</p>`;return}
- $('#grid').innerHTML=ps.length?ps.map(p=>{const q=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
-  return `<button class="p ${cls}" data-id="${esc(p.id)}"${cls==='out'?' disabled':''}>${q?`<span class="q">${q}</span>`:''}<span class="ini">${esc([...p.name.trim()][0]||'')}</span>${tracked(p)?`<span class="stk">${p.stock<=0?'หมดสต็อก':'คงเหลือ '+p.stock}</span>`:''}<b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">+</span></span></button>`}).join(''):`<p class="empty">ไม่พบสินค้า</p>`;
+ if(!ps.length){$('#grid').innerHTML=cat===FAV&&!q?`<p class="empty">ยังไม่มีสินค้ายอดนิยม กด “+ เลือกสินค้ายอดนิยม” แล้วแตะสินค้าที่ขายประจำ</p>`:`<p class="empty">ไม่พบสินค้า</p>`;return}
+ $('#grid').innerHTML=ps.map(p=>{const n=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
+  const dis=!pickMode&&cls==='out';
+  const pill=pickMode?'':tracked(p)?`<span class="stk">${p.stock<=0?'หมดสต็อก':'คงเหลือ '+p.stock}</span>`:'';
+  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}"${dis?' disabled':''}>${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt"><span class="ci">${svg(catIc(p.cat),22)}</span>${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span></button>`}).join('');
 }
-$('#grid').onclick=e=>{const b=e.target.closest('.p');if(b)add(b.dataset.id,1)};
+async function setFav(id,v){const p=P[id];if(!p)return;try{p.fav=v;renderGrid();if(db)await db.doc('products/'+id).update({fav:v,t:Date.now()})}catch(e){p.fav=!v;renderGrid();toast('บันทึกไม่สำเร็จ')}}
+async function autoFav(){const ks=lastDays(30),tally={};
+ for(const k of ks){(await rawDay(k)).forEach(s=>(s.items||[]).forEach(i=>{tally[i.id]=(tally[i.id]||0)+i.qty}))}
+ const ids=Object.entries(tally).filter(([id])=>P[id]&&!P[id].fav).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);
+ if(!ids.length){toast('ยังไม่มีข้อมูลการขายให้เลือก');return}
+ for(const id of ids)await setFav(id,true);toast(`เพิ่ม ${ids.length} รายการขายดีเข้ายอดนิยมแล้ว แก้ไขได้ภายหลัง`)}
+$('#ptb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pickOn'){pickMode=true;renderGrid()}else if(b.id==='pickDone'){pickMode=false;renderGrid()}else if(b.id==='pickAuto')autoFav()};
+$('#grid').onclick=e=>{const b=e.target.closest('.p');if(!b)return;if(pickMode)setFav(b.dataset.id,!P[b.dataset.id]?.fav);else add(b.dataset.id,1)};
 $('#q').oninput=renderGrid;
 $('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;
  if(sellCode(v))return;
@@ -357,37 +2813,61 @@ function add(id,d){const p=P[id];if(!p)return false;const n=(cart[id]||0)+d;
  if(d>0&&tracked(p)&&n>Math.max(0,p.stock)){toast(p.stock>0?`${p.name} เหลือแค่ ${p.stock} ชิ้น เพิ่มไม่ได้แล้ว`:`${p.name} หมดสต็อก ขายไม่ได้`);return false}
  if(n<=0)delete cart[id];else cart[id]=n;renderCart();renderGrid();return true}
 function sellCode(v){const hit=list().find(p=>p.code&&p.code===v);if(!hit)return false;const ok=add(hit.id,1);beep(ok);if(ok){$('#q').value='';renderGrid()}return true}
-const cartTotal=()=>Object.entries(cart).reduce((s,[id,q])=>s+(P[id]?.price||0)*q,0);
+const r2=n=>Math.round(n*100)/100;
+const cartSub=()=>Object.entries(cart).reduce((s,[id,q])=>s+(P[id]?.price||0)*q,0);
+const cartDisc=()=>{const sub=cartSub();const d=disc.t==='pct'?sub*Math.min(100,disc.v)/100:disc.v;return r2(Math.min(sub,Math.max(0,d)))};
+const cartTotal=()=>r2(cartSub()-cartDisc());
 function renderCart(){
  for(const id in cart)if(!P[id])delete cart[id];
  const es=Object.entries(cart),tot=cartTotal(),cnt=es.reduce((s,[,q])=>s+q,0);
- $('#lines').innerHTML=es.length?es.map(([id,q])=>{const p=P[id];return `<div class="ln"><div class="n">${esc(p.name)}<small>${fmt(p.price)}</small></div><div class="stp"><button data-id="${esc(id)}" data-d="-1" aria-label="ลด">−</button><span>${q}</span><button data-id="${esc(id)}" data-d="1" aria-label="เพิ่ม">+</button></div><div class="t">${fmt(p.price*q)}</div></div>`}).join(''):'<p class="empty">แตะสินค้าเพื่อใส่ตะกร้า</p>';
- $('#tot').textContent=fmt(tot);$('#cnt').textContent=cnt+' ชิ้น';$('#cartT').textContent=es.length?`รายการปัจจุบัน (${es.length} รายการ)`:'รายการปัจจุบัน';$('#mtot').textContent=fmt(tot);$('#mcnt').textContent=cnt?`ดูตะกร้า · ${cnt} ชิ้น`:'ตะกร้าว่าง';
- const notes=[20,50,100,500,1000].filter(n=>n>=tot).slice(0,3);
- $('#quick').innerHTML=[`<button data-v="${tot}">พอดี</button>`,...notes.map(n=>`<button data-v="${n}">${n}</button>`)].join('');
+ $('#lines').innerHTML=es.length?es.map(([id,q])=>{const p=P[id];return `<div class="ln"><div class="n">${esc(p.name)}<small>x${q} = ${fmt(p.price*q)}</small></div><div class="stp"><button data-id="${esc(id)}" data-d="-1" aria-label="ลด">−</button><span>${q}</span><button data-id="${esc(id)}" data-d="1" aria-label="เพิ่ม">+</button></div></div>`}).join(''):'<p class="empty">แตะสินค้าเพื่อใส่รายการขาย</p>';
+ $('#cartT').textContent=`รายการขาย (#${pad4(nextNo())})`;
+ $('#cnt').textContent=cnt+' ชิ้น';$('#discV').textContent=fmt(cartDisc());
+ $('#tot').textContent=fmt(tot);$('#mtot').textContent=fmt(tot);$('#mcnt').textContent=cnt?`ดูรายการขาย · ${cnt} ชิ้น`:'ยังไม่มีรายการ';
+ $('#quick').innerHTML=`<button data-v="${tot}" ${tot>0?'':'disabled'}>รับเงินพอดี<small>${fmt(tot)}</small></button>`+[100,200,500,1000].map(n=>`<button data-v="${n}" ${n<tot||!tot?'disabled':''}>รับ ฿${n.toLocaleString('th-TH')}<small>ทอน ${fmt(Math.max(0,n-tot))}</small></button>`).join('');
  renderChange();
 }
 function renderChange(){
- const tot=cartTotal(),v=$('#paid').value,paid=v===''?tot:num(v),c=paid-tot,el=$('#chg');
+ const tot=cartTotal(),v=$('#paid').value,paid=v===''?tot:num(v),c=paid-tot,el=$('#chg'),has=Object.keys(cart).length>0;
  el.classList.toggle('short',c<0);el.querySelector('span').textContent=c<0?'ขาดอีก':'ทอน';el.querySelector('strong').textContent=fmt(Math.abs(c));
- $('#go').disabled=!Object.keys(cart).length||(mode==='cash'&&c<0)||busy;
- $('#go').textContent=busy?'กำลังบันทึก…':Object.keys(cart).length?`คิดเงิน ${fmt(tot)}`:'คิดเงิน';
+ $('#quick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',v===''?b===$('#quick').firstChild:num(b.dataset.v)===num(v)));
+ $('#go').disabled=!has||(mode==='cash'&&c<0)||busy;
+ $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
+ if(mode==='qr')renderQR();
 }
+// PromptPay QR (EMVCo). Needs the owner's own PromptPay number in settings; never guessed.
+const ppValid=id=>{id=String(id||'').replace(/\D/g,'');return(id.length===10&&id[0]==='0')||id.length===13};
+const crc16=s=>{let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')};
+const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+function ppPayload(id,amt){id=String(id).replace(/\D/g,'');
+ const target=id.length===13?tlv('02',id):tlv('01','0066'+id.slice(1));
+ const p=tlv('00','01')+tlv('01',amt>0?'12':'11')+tlv('29',tlv('00','A000000677010111')+target)+tlv('53','764')+(amt>0?tlv('54',amt.toFixed(2)):'')+tlv('58','TH')+'6304';
+ return p+crc16(p)}
+function renderQR(){const tot=cartTotal();
+ if(!ppValid(shop.pp)||!tot){$('#qrImg').innerHTML='';$('#qrInfo').textContent=tot?'ยังไม่ได้ตั้งเลขพร้อมเพย์':'ใส่สินค้าก่อน จึงจะสร้าง QR ตามยอด';return}
+ try{const q=qrcode(0,'M');q.addData(ppPayload(shop.pp,tot));q.make();$('#qrImg').innerHTML=q.createSvgTag(6,2);
+  $('#qrInfo').textContent=`สแกนจ่าย ${fmt(tot)}${shop.ppName?' · '+shop.ppName:''}`}catch(e){console.error(e);$('#qrInfo').textContent='สร้าง QR ไม่สำเร็จ'}}
 $('#lines').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)add(b.dataset.id,+b.dataset.d)};
-$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#paid').value=b.dataset.v;renderChange()};
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('#paid').value=b===$('#quick').firstChild?'':b.dataset.v;renderChange()};
 $('#paid').oninput=renderChange;
-$('#clr').onclick=()=>{cart={};$('#paid').value='';renderCart();renderGrid()};
-$('#pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cashBox').hidden=mode!=='cash';renderChange()};
+const resetDisc=()=>{disc={t:'baht',v:0};$('#discIn').value='';$('#discBox').hidden=true;$('#discSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dt==='baht'))};
+$('#clr').onclick=()=>{cart={};$('#paid').value='';resetDisc();renderCart();renderGrid()};
+$('#discB').onclick=()=>{const b=$('#discBox');b.hidden=!b.hidden;if(!b.hidden)$('#discIn').focus()};
+$('#discSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;disc.t=b.dataset.dt;$('#discSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCart()};
+$('#discIn').oninput=()=>{disc.v=Math.max(0,num($('#discIn').value));renderCart()};
+$('#pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cashBox').hidden=mode!=='cash';$('#qrBox').hidden=mode!=='qr';renderChange()};
 const openCart=o=>{$('#cart').classList.toggle('open',o);$('#shade').classList.toggle('on',o);$('#mbar').classList.toggle('hide',o)};
 $('#mbar').onclick=()=>openCart(true);$('#shade').onclick=()=>openCart(false);
 
 $('#go').onclick=async()=>{
  const items=Object.entries(cart).map(([id,qty])=>({id,name:P[id].name,price:P[id].price,cost:P[id].cost||0,qty,tr:tracked(P[id])}));
  if(!items.length||busy)return;
- const total=cartTotal(),v=$('#paid').value,paid=mode==='cash'?(v===''?total:num(v)):total;
+ for(const i of items)if(i.tr&&i.qty>P[i.id].stock){toast(`${i.name} เหลือแค่ ${Math.max(0,P[i.id].stock)} ชิ้น ปรับจำนวนก่อน`);beep(false);return}
+ const sub=cartSub(),dc=cartDisc(),total=cartTotal(),v=$('#paid').value,paid=mode==='cash'?(v===''?total:num(v)):total;
+ if(mode==='cash'&&paid<total)return;
  const now=new Date(),dk=dayKey(now);
- const sale={t:now.getTime(),items,total,paid,change:paid-total,mode};
- busy=true;renderChange();
+ const sale={t:now.getTime(),no:nextNo(),items,sub,disc:dc,total,paid,change:r2(paid-total),mode};
+ busy=true;renderChange();let okSave=false;
  try{
   if(db){
    await db.collection('days/'+dk+'/sales').add(sale);
@@ -396,11 +2876,44 @@ $('#go').onclick=async()=>{
   }else{
    const id='s'+now.getTime();(memo.sales[dk]??={})[id]=sale;items.forEach(i=>{if(i.tr)P[i.id].stock-=i.qty});refreshLocalSales();renderAll();
   }
-  cart={};$('#paid').value='';openCart(false);
+  okSave=true;cart={};$('#paid').value='';resetDisc();openCart(false);
   toast(mode==='cash'&&sale.change>0?`บันทึกแล้ว · ทอน ${fmt(sale.change)}`:'บันทึกการขายแล้ว');
  }catch(e){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง');console.error(e)}
  busy=false;renderCart();renderGrid();
+ if(okSave&&$('#prtChk').checked)printSale(sale);
 };
+
+// receipt (browser print)
+function printSale(s){const nm=shop.name||$('#shopName').textContent;
+ const tm=new Date(s.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
+ $('#rcpt').innerHTML=`<h2>${esc(nm)}</h2><p class="c">${esc(tm)}${s.no?' · บิล #'+pad4(s.no):''}</p><hr>`+
+  (s.items||[]).map(i=>`<div class="r"><span>${esc(i.name)}<br><small>${i.qty} x ${fmt(i.price)}</small></span><span>${fmt(i.price*i.qty)}</span></div>`).join('')+'<hr>'+
+  (s.disc?`<div class="r"><span>รวม</span><span>${fmt(s.sub??(s.total+s.disc))}</span></div><div class="r"><span>ส่วนลด</span><span>-${fmt(s.disc)}</span></div>`:'')+
+  `<div class="r b"><span>ยอดรวม</span><span>${fmt(s.total)}</span></div><div class="r"><span>ชำระด้วย</span><span>${esc(modeName[s.mode]||s.mode)}</span></div>`+
+  (s.mode==='cash'?`<div class="r"><span>รับเงิน</span><span>${fmt(s.paid)}</span></div><div class="r"><span>ทอน</span><span>${fmt(s.change)}</span></div>`:'')+
+  `<hr><p class="c">${esc(shop.foot||'ขอบคุณที่อุดหนุน')}</p>`;
+ setTimeout(()=>{try{window.print()}catch(e){toast('เครื่องนี้พิมพ์ไม่ได้')}},80)}
+
+// hold bills
+const hodlg=$('#hodlg');
+function renderHold(){const n=holds.length,b=$('#holdN');b.hidden=!n;b.textContent=n}
+async function saveHolds(){renderHold();try{if(db)await db.doc('settings/holds').set({list:holds})}catch(e){toast('บันทึกพักบิลไม่สำเร็จ');console.error(e)}}
+function holdTotal(h){let sub=0;for(const [id,q] of Object.entries(h.cart))sub+=(P[id]?.price||0)*q;const d=h.disc.t==='pct'?sub*Math.min(100,h.disc.v)/100:h.disc.v;return r2(sub-Math.min(sub,Math.max(0,d)))}
+function openHold(){const has=Object.keys(cart).length>0;const b=$('#holdNow');b.disabled=!has;b.textContent=has?`พักบิลปัจจุบัน (${Object.values(cart).reduce((a,q)=>a+q,0)} ชิ้น · ${fmt(cartTotal())})`:'ยังไม่มีรายการให้พัก';
+ $('#holdList').innerHTML=holds.length?holds.map(h=>`<div class="bill"><header><b>${new Date(h.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} · ${Object.values(h.cart).reduce((a,q)=>a+q,0)} ชิ้น · ${fmt(holdTotal(h))}</b><span><button class="btn sm pri" data-rc="${esc(h.id)}">เรียกกลับ</button> <button class="btn sm" data-hd="${esc(h.id)}">ลบ</button></span></header><p>${Object.entries(h.cart).map(([id,q])=>esc(P[id]?.name||'(สินค้าถูกลบ)')+' ×'+q).join(', ')}</p></div>`).join(''):'<p class="empty">ยังไม่มีบิลที่พักไว้</p>';
+ if(!hodlg.open)hodlg.showModal()}
+function parkCurrent(){if(!Object.keys(cart).length)return;holds.push({id:'h'+Date.now(),t:Date.now(),cart:{...cart},disc:{...disc}});cart={};$('#paid').value='';resetDisc()}
+$('#holdB').onclick=openHold;$('#holdClose').onclick=()=>hodlg.close();
+$('#holdNow').onclick=async()=>{parkCurrent();renderCart();renderGrid();hodlg.close();toast('พักบิลแล้ว เรียกกลับได้จากปุ่ม “พักบิล”');await saveHolds()};
+$('#holdList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.hd){holds=holds.filter(h=>h.id!==b.dataset.hd);await saveHolds();openHold();return}
+ if(b.dataset.rc){const h=holds.find(x=>x.id===b.dataset.rc);if(!h)return;holds=holds.filter(x=>x!==h);parkCurrent();
+  cart={};for(const [id,q] of Object.entries(h.cart))if(P[id])cart[id]=q;disc={...h.disc};$('#discIn').value=disc.v||'';$('#discBox').hidden=!disc.v;
+  $('#discSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dt===disc.t));
+  renderCart();renderGrid();hodlg.close();await saveHolds();toast('เรียกบิลที่พักกลับมาแล้ว')}};
+
+// price check
+$('#priceB').onclick=()=>openScan('price');
 
 // ---------- stock ----------
 function renderStock(){
@@ -412,12 +2925,12 @@ function renderStock(){
 $('#sq').oninput=renderStock;$('#sf').onchange=renderStock;
 $('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
 const pf=$('#pf'),dlg=$('#dlg');
-function openP(id){editId=id||null;const p=id?P[id]:{name:'',price:'',cost:'',stock:0,min:5,cat:cat||'',code:''};
- $('#pfT').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';for(const k of['name','price','cost','stock','min','cat','code'])pf.elements[k].value=p[k]??'';pf.elements.trk.checked=id?tracked(p):false;
+function openP(id){editId=id||null;const p=id?P[id]:{name:'',price:'',cost:'',stock:0,min:5,cat:cat&&cat!==FAV?cat:'',code:''};
+ $('#pfT').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';for(const k of['name','price','cost','stock','min','cat','code'])pf.elements[k].value=p[k]??'';pf.elements.trk.checked=id?tracked(p):false;pf.elements.fav.checked=!!p.fav;
  const d=$('#pDel');d.hidden=!id;d.textContent='ลบสินค้า';d.dataset.sure='';dlg.showModal()}
 $('#addP').onclick=()=>openP();pf.elements.stock.oninput=()=>{if(!editId&&num(pf.elements.stock.value)>0)pf.elements.trk.checked=true};$('#pCancel').onclick=()=>dlg.close();
 pf.onsubmit=async e=>{e.preventDefault();const f=pf.elements;
- const p={name:f.name.value.trim(),price:num(f.price.value),cost:num(f.cost.value),stock:Math.round(num(f.stock.value)),min:Math.round(num(f.min.value)),cat:f.cat.value.trim(),code:f.code.value.trim(),trk:f.trk.checked};
+ const p={name:f.name.value.trim(),price:num(f.price.value),cost:num(f.cost.value),stock:Math.round(num(f.stock.value)),min:Math.round(num(f.min.value)),cat:f.cat.value.trim(),code:f.code.value.trim(),trk:f.trk.checked,fav:f.fav.checked};
  if(!p.name)return;
  if(p.code){const dup=Object.values(P).find(x=>x.code===p.code&&x.id!==editId);if(dup){toast('บาร์โค้ดนี้ใช้กับ '+dup.name+' แล้ว');return}}
  dlg.close();
@@ -432,43 +2945,93 @@ $('#rCancel').onclick=()=>rdlg.close();
 rf.onsubmit=async e=>{e.preventDefault();const n=Math.round(num(rf.elements.n.value));if(n<=0)return;rdlg.close();const s=P[recvId].stock+n;
  try{if(db)await db.doc('products/'+recvId).update({stock:s,trk:true});else{P[recvId].stock=s;P[recvId].trk=true;renderAll()}toast(`รับเข้า ${n} · คงเหลือ ${s}`)}catch(err){toast('บันทึกไม่สำเร็จ')}};
 
-// shop name
-const nf=$('#nf'),ndlg=$('#ndlg');
-$('#shopName').onclick=()=>{nf.elements.n.value=$('#shopName').textContent;ndlg.showModal()};
-$('#nCancel').onclick=()=>ndlg.close();
-nf.onsubmit=async e=>{e.preventDefault();const n=nf.elements.n.value.trim();if(!n)return;ndlg.close();$('#shopName').textContent=n;
- try{if(db)await db.doc('settings/shop').set({name:n})}catch(err){toast('บันทึกชื่อไม่สำเร็จ')}};
-
 // ---------- summary ----------
-const agg=ss=>ss.reduce((a,s)=>{a.total+=s.total;a.n++;a.profit+=s.items.reduce((x,i)=>x+(i.cost?(i.price-i.cost)*i.qty:0),0);if(s.mode==='transfer')a.tr+=s.total;return a},{total:0,n:0,profit:0,tr:0});
-async function pastDay(k){if(k in pastCache)return pastCache[k];
+const lastDays=n=>[...Array(n)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1)+i);return dayKey(d)});
+const keyDate=k=>new Date(k+'T00:00:00');
+const keysBetween=(a,b)=>{const out=[],d=keyDate(a),e=keyDate(b);while(d<=e&&out.length<=400){out.push(dayKey(d));d.setDate(d.getDate()+1)}return out};
+let rng='7',rFrom='',rTo='',sumTok=0;
+function rangeKeys(){if(rng==='c'){let a=rFrom||dayKey(new Date()),b=rTo||a;if(a>b)[a,b]=[b,a];return keysBetween(a,b)}return lastDays(+rng)}
+const aggFull=arr=>{const a={total:0,n:0,profit:0,tr:0,top:{}};for(const s of arr){a.total+=s.total;a.n++;a.profit+=(s.items||[]).reduce((x,i)=>x+(i.cost?(i.price-i.cost)*i.qty:0),0)-(s.disc||0);if(s.mode!=='cash')a.tr+=s.total;for(const i of s.items||[]){const t=a.top[i.name]??={q:0,v:0};t.q+=i.qty;t.v+=i.price*i.qty}}return a};
+async function rawDay(k){if(k===dayKey(new Date()))return todaySales;if(k in rawCache)return rawCache[k];
  if(!db)return Object.values(memo.sales[k]||{});
- try{const s=await db.collection('days/'+k+'/sales').get();if(s.metadata.fromCache)return s.docs.map(d=>d.data());return pastCache[k]=s.docs.map(d=>d.data())}catch(e){return[]}}
-async function renderSum(full){
- const a=agg(todaySales);
- $('#kpi').innerHTML=`<div class="big"><span>ยอดขายวันนี้</span><strong>${fmt(a.total)}</strong></div><div><span>จำนวนบิล</span><strong>${a.n}</strong></div><div><span>กำไรโดยประมาณ</span><strong>${fmt(a.profit)}</strong></div><div><span>เงินสด / โอน</span><strong style="font-size:20px">${fmt(a.total-a.tr)} / ${fmt(a.tr)}</strong></div>`;
- const tally={};todaySales.forEach(s=>s.items.forEach(i=>{const t=tally[i.name]??={q:0,v:0};t.q+=i.qty;t.v+=i.price*i.qty}));
- const tops=Object.entries(tally).sort((x,y)=>y[1].q-x[1].q).slice(0,5);
- $('#top').innerHTML=tops.length?tops.map(([n,t])=>`<div><span>${esc(n)}</span><b>${t.q} ชิ้น · ${fmt(t.v)}</b></div>`).join(''):'<p class="empty">ยังไม่มีการขายวันนี้</p>';
- const ord=[...todaySales].sort((x,y)=>y.t-x.t);
- $('#bills').innerHTML=ord.length?ord.map(s=>`<div class="bill"><header><b>${new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} · ${fmt(s.total)} ${s.mode==='transfer'?'<span class="tag">โอน</span>':''}</b><button class="btn sm" data-void="${esc(s._id)}">ยกเลิกบิล</button></header><p>${s.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</p></div>`).join(''):'<p class="empty">ยังไม่มีบิล</p>';
- if(!full&&$('#days').childElementCount)return drawDays();
- const ds=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
- const vals=await Promise.all(ds.map((d,i)=>i===6?todaySales:pastDay(dayKey(d))));
- drawDays.data=ds.map((d,i)=>({d,v:agg(vals[i]).total}));drawDays();
-}
-function drawDays(){const data=drawDays.data;if(!data)return;data[6].v=agg(todaySales).total;const mx=Math.max(1,...data.map(x=>x.v));
- $('#days').innerHTML=data.map((x,i)=>`<div class="day ${i===6?'today':''}"><span>${i===6?'วันนี้':thDay(x.d)}</span><i style="width:${x.v/mx*100}%"></i><em>${fmt(x.v)}</em></div>`).join('')}
-$('#bills').onclick=async e=>{const b=e.target.closest('button[data-void]');if(!b)return;
+ try{const s=await db.collection('days/'+k+'/sales').get();const arr=s.docs.map(d=>({...d.data(),_id:d.id}));if(!s.metadata.fromCache)rawCache[k]=arr;return arr}catch(e){return[]}}
+async function dayAgg(k){if(k===dayKey(new Date()))return aggFull(todaySales);if(k in dayCache)return dayCache[k];
+ const arr=await rawDay(k);let a=null;
+ if(!arr.length&&storageInfo){try{const sm=await db.doc('summary/'+k).get();if(sm.exists)a={...sm.data()}}catch(e){}}
+ a??=aggFull(arr);if(k in rawCache||storageInfo)dayCache[k]=a;return a}
+const thS=k=>keyDate(k).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+async function renderSum(){const ks=rangeKeys(),my=++sumTok;
+ $('#rngT').textContent=ks.length===1?thS(ks[0])+(ks[0]===dayKey(new Date())?' (วันนี้)':''):`${thS(ks[0])} – ${thS(ks[ks.length-1])} (${ks.length} วัน)`;
+ const ags=await Promise.all(ks.map(dayAgg));if(my!==sumTok)return;
+ const t=ags.reduce((a,x)=>({total:a.total+x.total,n:a.n+x.n,profit:a.profit+x.profit,tr:a.tr+x.tr}),{total:0,n:0,profit:0,tr:0});
+ $('#kpi').innerHTML=`<div class="big"><span>ยอดขายรวม</span><strong>${fmt(t.total)}</strong></div><div><span>จำนวนบิล</span><strong>${t.n}</strong></div><div><span>กำไรโดยประมาณ</span><strong>${fmt(t.profit)}</strong></div><div><span>เงินสด / โอน-QR</span><strong style="font-size:20px">${fmt(t.total-t.tr)} / ${fmt(t.tr)}</strong></div>`;
+ const mx=Math.max(1,...ags.map(x=>x.total)),td=dayKey(new Date());
+ $('#days').innerHTML=ks.map((k,i)=>`<div class="day ${k===td?'today':''}"><span>${k===td?'วันนี้':ks.length>31?thS(k):thDay(keyDate(k))}</span><i style="width:${ags[i].total/mx*100}%"></i><em>${fmt(ags[i].total)}</em></div>`).join('');
+ const tally={};ags.forEach(a=>Object.entries(a.top||{}).forEach(([n,x])=>{const y=tally[n]??={q:0,v:0};y.q+=x.q;y.v+=x.v}));
+ const tops=Object.entries(tally).sort((x,y)=>y[1].q-x[1].q).slice(0,8);
+ $('#top').innerHTML=tops.length?tops.map(([n,x])=>`<div><span>${esc(n)}</span><b>${x.q} ชิ้น · ${fmt(x.v)}</b></div>`).join(''):'<p class="empty">ยังไม่มีการขายในช่วงนี้</p>';
+ renderStor()}
+$('#rngSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;rng=b.dataset.r;$('#rngSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#rngCustom').hidden=rng!=='c';
+ if(rng==='c'&&!rFrom){rFrom=rTo=dayKey(new Date());$('#rFrom').value=rFrom;$('#rTo').value=rTo}renderSum()};
+$('#rFrom').onchange=()=>{rFrom=$('#rFrom').value;if(!rTo||rTo<rFrom){rTo=rFrom;$('#rTo').value=rTo}renderSum()};
+$('#rTo').onchange=()=>{rTo=$('#rTo').value;if(rFrom>rTo){rFrom=rTo;$('#rFrom').value=rFrom}renderSum()};
+const csvCell=c=>{let s=String(c??'');if(/^[=+\-@]/.test(s)&&isNaN(Number(s)))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+async function exportCsv(){const ks=rangeKeys();if(ks.length>400){toast('เลือกช่วงไม่เกิน 400 วัน');return}
+ toast('กำลังเตรียมไฟล์…');const rows=[['วันที่','เวลา','เลขบิล','การชำระ','สินค้า','จำนวน','ราคา/ชิ้น','รวมรายการ','ส่วนลดบิล','ยอดบิล']];
+ for(const k of ks){const arr=await rawDay(k);
+  for(const s of [...arr].sort((a,b)=>a.t-b.t)){const tm=new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+   (s.items||[]).forEach((i,ix)=>rows.push([k,tm,s.no?pad4(s.no):'',modeName[s.mode]||s.mode,i.name,i.qty,i.price,i.price*i.qty,ix===0?(s.disc||0):'',ix===0?s.total:'']))}
+  if(!arr.length&&storageInfo){const a=await dayAgg(k);if(a.n)rows.push([k,'','','(สรุปรายวัน บิลถูกย่อแล้ว)','',a.n+' บิล','','','',a.total])}}
+ const blob=new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ยอดขาย-${ks[0]}-ถึง-${ks[ks.length-1]}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดไฟล์ CSV แล้ว')}
+$('#csvB').onclick=exportCsv;
+function renderStor(){const el=$('#stor');if(!storageInfo){el.hidden=true;return}const si=storageInfo();el.hidden=false;
+ const days=si.lastBackup?Math.floor((Date.now()-si.lastBackup)/864e5):null;
+ el.innerHTML=`<b>ที่เก็บข้อมูลบนเครื่องนี้</b><p>ใช้พื้นที่ไปประมาณ ${si.pct}% · สำรองข้อมูลล่าสุด: ${si.lastBackup?(days===0?'วันนี้':days+' วันที่แล้ว'):'ยังไม่เคย'}${days===null||days>7?' <span class="warnt">แนะนำให้สำรองข้อมูลตอนนี้ (แท็บ สินค้า &amp; สต็อก ปุ่ม สำรองข้อมูล)</span>':''}</p>`+
+  (si.old?`<p>มีบิลเก่ากว่า 120 วัน ${si.old} บิล ถ้าพื้นที่ใกล้เต็ม กดย่อได้ (เก็บยอดรวมรายวันและสินค้าขายดีไว้ แต่รายละเอียดแต่ละบิลจะหายไป) <b>ควรสำรองข้อมูลและส่งออก CSV ก่อน</b></p><button class="btn sm" id="cmpB">ย่อบิลเก่า</button>`:'')}
+$('#stor').onclick=e=>{const b=e.target.closest('#cmpB');if(!b||!compactOld)return;
+ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อยืนยัน (ย้อนกลับไม่ได้)';return}
+ const n=compactOld();dayCache={};rawCache={};toast(`ย่อบิลเก่าแล้ว ${n} บิล`);renderSum()};
+
+// history dialog
+const hdlg=$('#hdlg');let hDay='',hBills=[];
+async function loadBills(k){if(k===dayKey(new Date()))return todaySales;
+ if(!db)return Object.entries(memo.sales[k]||{}).map(([id,s])=>({...s,_id:id}));
+ try{const s=await db.collection('days/'+k+'/sales').get();return s.docs.map(d=>({...d.data(),_id:d.id}))}catch(e){return[]}}
+async function renderHist(){const my=hDay;$('#hList').innerHTML='<p class="empty">กำลังโหลด…</p>';
+ const arr=await loadBills(hDay);if(my!==hDay)return;hBills=[...arr].sort((a,b)=>b.t-a.t);const a=aggFull(arr);
+ $('#hSum').textContent=arr.length?`${arr.length} บิล · ยอดรวม ${fmt(a.total)}`:'';
+ let h=hBills.map(s=>`<div class="bill"><header><b>${new Date(s.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}${s.no?' · #'+pad4(s.no):''} · ${fmt(s.total)} ${s.mode&&s.mode!=='cash'?`<span class="tag">${esc(modeName[s.mode]||s.mode)}</span>`:''}</b><span><button class="btn sm" data-prt="${esc(s._id)}">พิมพ์ใบเสร็จ</button> <button class="btn sm" data-void="${esc(s._id)}">ยกเลิกบิล</button></span></header><p>${(s.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}${s.disc?` · ส่วนลด ${fmt(s.disc)}`:''}</p></div>`).join('');
+ if(!h&&storageInfo){const sm=await dayAgg(hDay);if(my!==hDay)return;if(sm.n)h=`<p class="empty">วันนี้ถูกย่อเป็นสรุปรายวันแล้ว: ${sm.n} บิล รวม ${fmt(sm.total)}</p>`}
+ $('#hList').innerHTML=h||'<p class="empty">ไม่มีบิลในวันนี้</p>'}
+function openHist(k){hDay=k||dayKey(new Date());$('#hDate').value=hDay;if(!hdlg.open)hdlg.showModal();renderHist()}
+const hShift=n=>{const d=keyDate(hDay);d.setDate(d.getDate()+n);hDay=dayKey(d);$('#hDate').value=hDay;renderHist()};
+$('#histB').onclick=()=>openHist();$('#histB2').onclick=()=>openHist();$('#hClose').onclick=()=>hdlg.close();
+$('#hDate').onchange=()=>{if($('#hDate').value){hDay=$('#hDate').value;renderHist()}};
+$('#hPrev').onclick=()=>hShift(-1);$('#hNext').onclick=()=>hShift(1);$('#hToday').onclick=()=>{hDay=dayKey(new Date());$('#hDate').value=hDay;renderHist()};
+$('#hList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.prt){const s=hBills.find(x=>x._id===b.dataset.prt);if(s)printSale(s);return}
+ if(!b.dataset.void)return;
  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='ยืนยันยกเลิก (คืนสต็อก)';return}
- const s=todaySales.find(x=>x._id===b.dataset.void);if(!s)return;b.disabled=true;
- try{if(db){await db.doc('days/'+subDay+'/sales/'+s._id).delete();await Promise.all(s.items.filter(i=>i.tr&&P[i.id]).map(i=>db.doc('products/'+i.id).update({stock:P[i.id].stock+i.qty})))}
-  else{delete memo.sales[dayKey(new Date())][s._id];s.items.forEach(i=>{if(i.tr&&P[i.id])P[i.id].stock+=i.qty});refreshLocalSales();renderAll()}
-  toast('ยกเลิกบิลและคืนสต็อกแล้ว')}catch(err){toast('ยกเลิกไม่สำเร็จ');b.disabled=false}};
+ const s=hBills.find(x=>x._id===b.dataset.void);if(!s)return;b.disabled=true;const k=hDay;
+ try{if(db){await db.doc('days/'+k+'/sales/'+s._id).delete();await Promise.all((s.items||[]).filter(i=>i.tr&&P[i.id]).map(i=>db.doc('products/'+i.id).update({stock:P[i.id].stock+i.qty})))}
+  else{delete memo.sales[k][s._id];(s.items||[]).forEach(i=>{if(i.tr&&P[i.id])P[i.id].stock+=i.qty});refreshLocalSales();renderAll()}
+  delete rawCache[k];delete dayCache[k];toast('ยกเลิกบิลและคืนสต็อกแล้ว');renderHist()}catch(err){toast('ยกเลิกไม่สำเร็จ');b.disabled=false}};
 
-function renderAll(){renderCats();renderGrid();renderCart();renderStock();if($('#sum').classList.contains('on'))renderSum(false)}
+// settings (shop name, PromptPay, receipt footer)
+function applyShop(d){if(d)shop=d;$('#shopName').textContent=shop.name||'ร้านชำ';
+ const ok=ppValid(shop.pp),b=$('#pay').querySelector('[data-m=qr]');b.hidden=!ok;
+ if(!ok&&mode==='qr'){mode='cash';$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='cash'));$('#cashBox').hidden=false;$('#qrBox').hidden=true;renderChange()}}
+const setdlg=$('#setdlg'),setf=$('#setf');
+function openSet(){const f=setf.elements;f.name.value=shop.name||$('#shopName').textContent;f.pp.value=shop.pp||'';f.ppName.value=shop.ppName||'';f.foot.value=shop.foot||'';setdlg.showModal()}
+$('#shopName').onclick=openSet;$('#setB').onclick=openSet;$('#setCancel').onclick=()=>setdlg.close();
+setf.onsubmit=async e=>{e.preventDefault();const f=setf.elements,pp=f.pp.value.replace(/\D/g,'');
+ if(pp&&!ppValid(pp)){toast('เลขพร้อมเพย์ต้องเป็นเบอร์โทร 10 หลัก (ขึ้นต้น 0) หรือเลขบัตร 13 หลัก');return}
+ setdlg.close();const n={...shop,name:f.name.value.trim()||'ร้านชำ',pp,ppName:f.ppName.value.trim(),foot:f.foot.value.trim()};applyShop(n);
+ try{if(db)await db.doc('settings/shop').set(n);toast('บันทึกการตั้งค่าแล้ว')}catch(err){toast('บันทึกไม่สำเร็จ');console.error(err)}};
+
+function renderAll(){renderCats();renderGrid();renderCart();renderStock();if($('#sum').classList.contains('on'))renderSum()}
 function refreshLocalSales(){todaySales=Object.entries(memo.sales[dayKey(new Date())]||{}).map(([id,s])=>({...s,_id:id}))}
-
 
 // ---------- camera barcode scan ----------
 const LIVE=!window.claude&&!!navigator.mediaDevices?.getUserMedia;
@@ -481,18 +3044,19 @@ function onCode(code){code=String(code).trim();if(!code)return;const now=Date.no
  if(code===lastCode&&now-lastAt<2000)return;lastCode=code;lastAt=now;
  if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
  if(scanTarget==='recv'){recvCode(code);return}
+ if(scanTarget==='price'){const hit=list().find(p=>p.code===code);beep(!!hit);sMsg(hit?`${hit.name} · ${fmt(hit.price)} · ${tracked(hit)?(hit.stock>0?'คงเหลือ '+hit.stock:'หมดสต็อก'):'ไม่นับสต็อก'}`:`ไม่พบสินค้ารหัส ${code}`);return}
  if(scanTarget==='form'){beep(true);pf.elements.code.value=code;closeScan();toast('ใส่บาร์โค้ดแล้ว');return}
  const hit=list().find(p=>p.code===code);
  $('#sNew').hidden=!!hit;
  if(hit){const ok=add(hit.id,1);beep(ok);sMsg(ok?`เพิ่ม ${hit.name} แล้ว · ตะกร้ารวม ${fmt(cartTotal())}`:`${hit.name} หมดสต็อก/ครบจำนวนที่มี`);newCode=''}
  else{newCode=code;beep(false);sMsg(`ไม่พบสินค้ารหัส ${code}`)}
 }
-async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;$('#sRecv').hidden=target!=='recv';if(target==='recv')rcReset();
- sMsg(LIVE?'กำลังเปิดกล้อง…':scanTarget==='recv'?'กด “ถ่ายรูปบาร์โค้ด” หรือพิมพ์เลขบาร์โค้ด':'กด “ถ่ายรูปบาร์โค้ด” แล้วถ่ายให้เห็นแถบชัด ๆ');sdlg.showModal();
+async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;$('#sRecv').hidden=target!=='recv';$('#sMsg').classList.toggle('big',target==='price');if(target==='recv')rcReset();
+ sMsg(LIVE?'กำลังเปิดกล้อง…':scanTarget==='recv'||scanTarget==='price'?'กด “ถ่ายรูปบาร์โค้ด” หรือพิมพ์เลขบาร์โค้ด':'กด “ถ่ายรูปบาร์โค้ด” แล้วถ่ายให้เห็นแถบชัด ๆ');sdlg.showModal();
  try{await loadLib()}catch(e){sMsg('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');return}
  mkScanner();if(!LIVE)return;
  try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.6,w*.45))}),aspectRatio:1.333},onCode,()=>{});
-  sMsg(target==='recv'?'ส่องบาร์โค้ดของที่รับเข้าทีละชิ้น':target==='form'?'ส่องบาร์โค้ดของสินค้า':'ส่องบาร์โค้ดทีละชิ้น ของจะเข้าตะกร้าเอง')}
+  sMsg(target==='price'?'ส่องบาร์โค้ดเพื่อดูราคา (ไม่ใส่ลงรายการขาย)':target==='recv'?'ส่องบาร์โค้ดของที่รับเข้าทีละชิ้น':target==='form'?'ส่องบาร์โค้ดของสินค้า':'ส่องบาร์โค้ดทีละชิ้น ของจะเข้าตะกร้าเอง')}
  catch(e){sMsg('เปิดกล้องไม่ได้ (ต้องอนุญาตให้ใช้กล้อง) ใช้ปุ่ม “ถ่ายรูปบาร์โค้ด” แทนได้')}}
 async function closeScan(){try{if(scanner?.isScanning)await scanner.stop();scanner?.clear?.()}catch(e){}if(sdlg.open)sdlg.close()}
 $('#scanSell').onclick=()=>openScan('sell');
@@ -544,7 +3108,7 @@ $('#sAdd').onclick=async()=>{const c=newCode;await closeScan();openP();pf.elemen
 // ---------- USB / Bluetooth barcode scanner (keyboard type) ----------
 let wb='',wt=0;
 function wedge(c){
- if(sdlg.open){lastCode='';if(scanTarget==='sell'||scanTarget==='recv')onCode(c);return}
+ if(sdlg.open){lastCode='';if(scanTarget==='sell'||scanTarget==='recv'||scanTarget==='price')onCode(c);return}
  if(document.querySelector('dialog[open]'))return;
  if($('#sell').classList.contains('on')&&!sellCode(c)){toast('ไม่พบสินค้ารหัส '+c);beep(false)}}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t.matches?.('input,textarea,select'))return;const now=Date.now();
@@ -601,7 +3165,7 @@ const colRef=c=>({path:c,doc:id=>docRef(c+'/'+(id||rid())),
 const localDB={doc:docRef,collection:colRef};
 
 // backup / restore
-$('#bak').onclick=()=>{const b=new Blob([JSON.stringify({app:KEY,at:Date.now(),data:S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='สำรองข้อมูลร้าน-'+dayKey(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดไฟล์สำรองแล้ว')};
+$('#bak').onclick=()=>{S['settings/backup']={at:Date.now()};save();const b=new Blob([JSON.stringify({app:KEY,at:Date.now(),data:S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='สำรองข้อมูลร้าน-'+dayKey(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดไฟล์สำรองแล้ว')};
 $('#res').onclick=()=>$('#resF').click();
 $('#resF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.data)throw 0;S=j.data;pastCache={};emit();toast('กู้คืนข้อมูลแล้ว')}catch(err){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของร้าน')}};
@@ -612,7 +3176,10 @@ else if(S['settings/meta']?.sample)note('มีสินค้าเริ่ม
 db.collection('products').onSnapshot(s=>{
  P={};s.docs.forEach(x=>{const v=x.data();P[x.id]={...v,id:x.id,price:num(v.price),cost:num(v.cost),stock:num(v.stock),min:v.min==null?5:num(v.min),name:String(v.name||''),cat:String(v.cat||''),code:String(v.code||'')}});
  renderAll()});
-db.doc('settings/shop').onSnapshot(s=>{if(s.exists&&s.data().name)$('#shopName').textContent=String(s.data().name)});
+db.doc('settings/shop').onSnapshot(s=>applyShop(s.exists?s.data():{}));
+db.doc('settings/holds').onSnapshot(s=>{holds=s.exists&&Array.isArray(s.data().list)?s.data().list:[];renderHold()});
+storageInfo=()=>{const used=JSON.stringify(S).length;const cut=dayKey(new Date(Date.now()-120*864e5));let old=0;for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&m[1]<cut)old++}return{used,pct:Math.round(used/5e6*100),old,lastBackup:S['settings/backup']?.at}};
+compactOld=()=>{const cut=dayKey(new Date(Date.now()-120*864e5)),by={};for(const k in S){const m=k.match(/^days\/(\d{4}-\d\d-\d\d)\/sales\//);if(m&&m[1]<cut)(by[m[1]]??=[]).push(k)}let n=0;for(const d in by){const a=aggFull(by[d].map(k=>S[k]));S['summary/'+d]={...a,compacted:true};by[d].forEach(k=>{delete S[k];n++})}emit();return n};
 subSales();
 $('#note').onclick=()=>{if(S['settings/meta']){delete S['settings/meta'];save()}note('')};
 }
