@@ -443,7 +443,7 @@ nav .badge{background:var(--redk)}
   <div class="f"><label>รหัสผ่าน<input type="password" name="pw" autocomplete="current-password" required></label></div>
   <div class="acts"><button class="btn pri">เข้าสู่ระบบ</button></div>
  </form>
- <div class="acts"><button type="button" class="btn" id="syNow">ซิงก์ตอนนี้</button><button type="button" class="btn" id="syOut">ออกจากระบบ</button><button type="button" class="btn pri" id="syClose">ปิด</button></div>
+ <div class="acts"><button type="button" class="btn pri" id="syChoose" hidden>เลือกวิธีย้ายข้อมูล</button><button type="button" class="btn" id="syNow">ซิงก์ตอนนี้</button><button type="button" class="btn" id="syOut">ออกจากระบบ</button><button type="button" class="btn pri" id="syClose">ปิด</button></div>
  <p class="hint">ล็อกอินครั้งเดียวต่อเครื่อง ขายได้ตามปกติแม้เน็ตหลุด ข้อมูลจะส่งขึ้นระบบเองเมื่อมีสัญญาณ เครื่องอื่นเห็นข้อมูลใหม่ภายในประมาณ 15 วินาที</p>
 </div></dialog>
 <dialog id="migdlg"><div class="sc"><h3>ย้ายข้อมูลขึ้นระบบกลาง</h3><div id="migBody"></div></div></dialog>
@@ -3243,7 +3243,8 @@ async function http(path,o={}){await ensureToken();const h={apikey:CFG.key,Autho
  const r=await fetch(CFG.url+path,{method:o.method||'GET',headers:h,body});
  if(r.status===401){SY.auth=null;saveSY();throw{code:'noauth'}}
  return r}
-const getJ=async p=>{const r=await http(p);if(!r.ok)throw new Error('http '+r.status+' '+p);return r.json()};
+const getJ=async p=>{const r=await http(p);if(!r.ok){const e=new Error('http '+r.status+' '+p);e.status=r.status;throw e}return r.json()};
+let syErr='';
 async function login(u,pw){const email=u.includes('@')?u.trim():u.trim()+'@shop.local';
  let r;try{r=await fetch(CFG.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})})}catch(e){throw new Error('ต่อเน็ตไม่ได้ ลองใหม่เมื่อมีสัญญาณ')}
  if(r.status===400||r.status===401||r.status===422)throw new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
@@ -3325,18 +3326,19 @@ async function syTick(){if(!SY.enabled||!SY.auth){syState=SY.enabled?'login':'of
  catch(e){syState=e&&e.code==='noauth'?'login':(navigator.onLine===false||e instanceof TypeError)?'offline':'err';if(syState==='err')console.error(e)}
  chip()}
 function chip(){const b=document.getElementById('syncChip');if(!b)return;const n=SY.q.length;
- const t=!SY.enabled?'ซิงก์: ปิด':syState==='login'?'ต้องเข้าสู่ระบบใหม่':syState==='offline'?`ออฟไลน์${n?' · รอส่ง '+n:''}`:syState==='err'?'ซิงก์ผิดพลาด ลองใหม่':n?`กำลังส่ง ${n}`:'ซิงก์แล้ว ✓';
- b.textContent=t+(SY.dead?` · ส่งไม่ได้ ${SY.dead}`:'');b.dataset.s=SY.enabled?syState:'off'}
+ const t=!SY.enabled?(SY.auth?'ซิงก์: เข้าสู่ระบบแล้ว แต่ยังไม่ได้ย้ายข้อมูล (แตะเพื่อเลือก)':'ซิงก์: ปิด'):syState==='login'?'ต้องเข้าสู่ระบบใหม่':syState==='offline'?`ออฟไลน์${n?' · รอส่ง '+n:''}`:syState==='err'?'ซิงก์ผิดพลาด ลองใหม่':n?`กำลังส่ง ${n}`:'ซิงก์แล้ว ✓';
+ b.textContent=t+(SY.dead?` · ส่งไม่ได้ ${SY.dead}`:'');b.dataset.s=SY.enabled?syState:(SY.auth?'err':'off')}
 function startSync(){chip();setInterval(syTick,15000);addEventListener('online',syTick);addEventListener('focus',syTick);setTimeout(syTick,800)}
 
 // ---- dialogs: login, first-time move
 const sydlg=document.getElementById('sydlg'),migdlg=document.getElementById('migdlg');
 const cnt=()=>{let p=0,s=0;for(const k in S){if(k.startsWith('products/'))p++;else if(SALE_RE.test(k))s++}return{p,s}};
 function openSync(){const a=SY.auth,f=document.getElementById('syForm'),st=document.getElementById('syStat');
- f.hidden=!!a;document.getElementById('syOut').hidden=!a;document.getElementById('syNow').hidden=!a;
- st.textContent=a?`เข้าสู่ระบบแล้ว: ${a.email} · ${syState==='ok'?'ซิงก์แล้ว':syState==='offline'?'ออฟไลน์':'รอส่ง '+SY.q.length+' รายการ'}${SY.dead?' · ส่งไม่ได้ '+SY.dead+' รายการ':''}`:(SY.enabled?'ต้องเข้าสู่ระบบใหม่ ข้อมูลที่ค้างอยู่จะส่งต่อเอง':'ยังไม่ได้เชื่อมระบบกลาง เข้าสู่ระบบเพื่อให้หลายเครื่องใช้ข้อมูลเดียวกัน');
+ f.hidden=!!a;document.getElementById('syOut').hidden=!a;document.getElementById('syNow').hidden=!a||!SY.enabled;document.getElementById('syChoose').hidden=!(a&&!SY.enabled);
+ st.textContent=(a&&!SY.enabled)?(syErr||`เข้าสู่ระบบแล้ว: ${a.email} แต่ยังไม่ได้เลือกว่าจะย้ายข้อมูลของเครื่องนี้ขึ้นระบบ หรือใช้ข้อมูลจากระบบกลาง กดปุ่ม “เลือกวิธีย้ายข้อมูล” ด้านล่าง`):a?`เข้าสู่ระบบแล้ว: ${a.email} · ${syState==='ok'?'ซิงก์แล้ว':syState==='offline'?'ออฟไลน์':'รอส่ง '+SY.q.length+' รายการ'}${SY.dead?' · ส่งไม่ได้ '+SY.dead+' รายการ':''}`:(SY.enabled?'ต้องเข้าสู่ระบบใหม่ ข้อมูลที่ค้างอยู่จะส่งต่อเอง':'ยังไม่ได้เชื่อมระบบกลาง เข้าสู่ระบบเพื่อให้หลายเครื่องใช้ข้อมูลเดียวกัน');
  sydlg.showModal()}
 document.getElementById('syncChip').onclick=openSync;
+document.getElementById('syChoose').onclick=()=>{sydlg.close();afterLogin()};
 document.getElementById('syClose').onclick=()=>sydlg.close();
 document.getElementById('syNow').onclick=()=>{syTick();toast('กำลังซิงก์…')};
 document.getElementById('syOut').onclick=()=>{if(SY.q.length&&!confirm('ยังมีข้อมูลรอส่ง '+SY.q.length+' รายการ ออกจากระบบแล้วจะส่งต่อเมื่อเข้าสู่ระบบใหม่ ออกเลยไหม?'))return;SY.auth=null;saveSY();syState=SY.enabled?'login':'off';chip();sydlg.close()};
@@ -3344,7 +3346,7 @@ document.getElementById('syForm').onsubmit=async e=>{e.preventDefault();const f=
  try{await login(f.u.value,f.pw.value);f.pw.value='';sydlg.close();await afterLogin()}catch(err){toast(err.message||'เข้าสู่ระบบไม่สำเร็จ')}btn.disabled=false};
 async function afterLogin(){
  if(SY.enabled){syState='ok';chip();syTick();toast('เข้าสู่ระบบแล้ว');return}
- let ps;try{ps=await getJ('/rest/v1/products?select=id&limit=1')}catch(e){toast('เชื่อมระบบไม่สำเร็จ ตรวจว่ารัน SQL แล้ว');console.error(e);return}
+ syErr='';let ps;try{ps=await getJ('/rest/v1/products?select=id&limit=1')}catch(e){console.error(e);syErr=e.status===404?'เข้าสู่ระบบสำเร็จ แต่ไม่พบตารางข้อมูลในระบบกลาง (ยังไม่ได้รัน SQL ตั้งค่า หรือรันไม่ครบ) ต้องรัน SQL ก่อน แล้วกด “เลือกวิธีย้ายข้อมูล”':(e.status===401||e.status===403)?'เข้าสู่ระบบสำเร็จ แต่ระบบกลางไม่อนุญาตให้อ่านข้อมูล (ตรวจว่ารัน SQL ส่วนสิทธิ์ครบ) แล้วกด “เลือกวิธีย้ายข้อมูล”':'ต่อระบบกลางไม่สำเร็จ ('+(e.status||e.message)+') ลองใหม่เมื่อมีเน็ต แล้วกด “เลือกวิธีย้ายข้อมูล”';chip();openSync();return}
  const c=cnt(),el=document.getElementById('migBody');
  if(!ps.length){el.innerHTML=`<p>ระบบกลางยังว่าง จะย้ายข้อมูลของเครื่องนี้ขึ้นไป: <b>สินค้า ${c.p} รายการ, บิลขาย ${c.s} บิล</b> พร้อมรูปและการตั้งค่า</p><p>ก่อนย้าย ระบบจะดาวน์โหลดไฟล์สำรองข้อมูลให้ 1 ไฟล์ เก็บไว้เผื่อต้องกู้คืน ข้อมูลในเครื่องนี้ไม่ถูกลบ</p><div class="acts"><button class="btn" data-m="cancel">ยกเลิก</button><button class="btn pri" data-m="up">สำรองแล้วย้ายขึ้นระบบ</button></div>`}
  else{el.innerHTML=`<p>ระบบกลางมีข้อมูลอยู่แล้ว เครื่องนี้มี สินค้า ${c.p} รายการ, บิล ${c.s} บิล เลือกวิธี</p><div class="acts" style="flex-direction:column;align-items:stretch"><button class="btn pri" data-m="down">ใช้ข้อมูลจากระบบกลาง (แทนข้อมูลในเครื่องนี้ ระบบสำรองให้ก่อน)</button>${c.s?'<button class="btn" data-m="merge">ส่งบิลของเครื่องนี้ขึ้นไปรวม แล้วใช้สินค้า/สต็อกจากระบบกลาง</button>':''}<button class="btn" data-m="cancel">ยกเลิก (ยังไม่ซิงก์)</button></div><p class="hint">สินค้าที่แก้เฉพาะในเครื่องนี้จะถูกแทนที่ด้วยข้อมูลจากระบบกลาง ไฟล์สำรองยังเก็บของเดิมไว้</p>`}
