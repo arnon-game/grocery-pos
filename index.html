@@ -283,6 +283,11 @@ nav .badge{background:var(--redk)}
 #syncChip[data-s=ok]{color:#1b6e3a;border-color:#a5d6b4}
 #syncChip[data-s=wait],#syncChip[data-s=offline]{color:#8a5a00;border-color:#f0d08a}
 #syncChip[data-s=login],#syncChip[data-s=err]{color:#b3261e;border-color:#f0b0aa}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.chips button{flex:none;min-height:40px;padding:4px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:15px;font-weight:600;color:var(--ink)}
+.chips button small{opacity:.7;margin-inline-start:4px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#stCount{margin-inline-end:auto;color:var(--mute);font-size:14px;align-self:center}
 body:not(.hascredit) [data-cr]{display:none!important}
 .pay button{padding:0 4px}
 #credBox{display:grid;gap:8px;margin-bottom:8px}
@@ -354,12 +359,13 @@ body:not(.hascredit) [data-cr]{display:none!important}
  </section>
 
  <section id="stock" class="view">
+  <div class="chips" id="scats"></div>
   <div class="bar">
    <input type="search" id="sq" placeholder="ค้นหาสินค้า" autocomplete="off">
    <select id="sf" style="flex:0 1 180px"><option value="">ทั้งหมด</option><option value="low">ใกล้หมด / หมด</option></select>
    <button class="btn pri" id="addP">+ เพิ่มสินค้า</button>
   </div>
-  <div class="bar" style="justify-content:flex-end;margin-top:-4px"><button class="btn sm" id="bak">สำรองข้อมูล</button><button class="btn sm" id="res">กู้คืนจากไฟล์สำรอง</button><input type="file" id="resF" accept=".json,application/json" hidden>
+  <div class="bar" style="justify-content:flex-end;margin-top:-4px"><span id="stCount"></span><button class="btn sm" id="bak">สำรองข้อมูล</button><button class="btn sm" id="res">กู้คืนจากไฟล์สำรอง</button><input type="file" id="resF" accept=".json,application/json" hidden>
    <button class="btn pri" id="recvScan">สแกนรับของเข้า</button>
    <button class="btn" id="imp">นำเข้ารายการสินค้าเริ่มต้น</button>
   </div>
@@ -2981,11 +2987,17 @@ $('#priceB').onclick=()=>openScan('price');
 
 // ---------- stock ----------
 function renderStock(){
- const q=$('#sq').value.trim().toLowerCase(),f=$('#sf').value;
- const ps=list().filter(p=>(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q))&&(!f||isLow(p)));
+ const q=$('#sq').value.trim().toLowerCase(),f=$('#sf').value,all=list(),cnt={};
+ for(const p of all)cnt[p.cat||'']=(cnt[p.cat||'']||0)+1;
+ if(scat&&!(scat==='NONE'?cnt['']:scat in cnt))scat='';
+ const cn=Object.keys(cnt).filter(Boolean).sort((x,y)=>x.localeCompare(y,'th'));
+ $('#scats').innerHTML=`<button data-c="" aria-pressed="${scat===''}">ทั้งหมด<small>${all.length}</small></button>`+cn.map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===scat}">${esc(c)}<small>${cnt[c]}</small></button>`).join('')+(cnt['']?`<button data-c="NONE" aria-pressed="${scat==='NONE'}">ไม่มีหมวด<small>${cnt['']}</small></button>`:'');
+ const ps0=all.filter(p=>(!scat||(scat==='NONE'?!p.cat:p.cat===scat))&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q))&&(!f||isLow(p))),ps=ps0.slice(0,400);
+ const sc=$('#stCount');if(sc)sc.textContent=`สินค้าทั้งหมด ${all.length} รายการ`+(ps0.length!==all.length?` · แสดง ${ps0.length}`:'')+(ps0.length>400?' (แสดง 400 รายการแรก ค้นหาหรือเลือกหมวดเพื่อดูที่เหลือ)':'');
  $('#ptab').innerHTML=ps.length?ps.map(p=>`<tr class="${tracked(p)&&p.stock<=0?'out':isLow(p)?'low':''}"><td><b>${esc(p.name)}</b>${p.cat?`<span class="tag">${esc(p.cat)}</span>`:''}</td><td class="num">${fmt(p.price)}</td><td class="num">${!tracked(p)?'ไม่นับสต็อก':p.stock+(p.stock<=0?' (หมด)':isLow(p)?' (ใกล้หมด)':'')}</td><td class="num"><button class="btn sm" data-r="${esc(p.id)}">+ รับของ</button> <button class="btn sm" data-e="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">${Object.keys(P).length?'ไม่พบสินค้า':'ยังไม่มีสินค้า กด “+ เพิ่มสินค้า”'}</td></tr>`;
  const low=Object.values(P).filter(isLow).length;const b=$('#lowBadge');b.hidden=!low;b.textContent=low;
 }
+let scat='';$('#scats').onclick=e=>{const b=e.target.closest('button');if(!b)return;scat=b.dataset.c;renderStock()};
 $('#sq').oninput=renderStock;$('#sf').onchange=renderStock;
 $('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
 const pf=$('#pf'),dlg=$('#dlg');
