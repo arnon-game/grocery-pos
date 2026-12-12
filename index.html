@@ -286,6 +286,7 @@ nav .badge{background:var(--redk)}
 body:not(.hascredit) [data-cr]{display:none!important}
 .pay button{padding:0 4px}
 #credBox{display:grid;gap:8px;margin-bottom:8px}
+#credBox[hidden],#credBox [hidden],#goWhy[hidden]{display:none!important}
 #credSel{font-weight:700;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--red)}
 #credSel.none{color:var(--mute);font-weight:500}
 .clist{display:grid;gap:6px;max-height:34vh;overflow:auto}
@@ -2905,7 +2906,7 @@ function renderChange(){
  $('#go').disabled=!has||(mode==='cash'&&c<0)||(mode==='credit'&&!credCust)||busy;
  const why=!has?'ยังไม่มีสินค้าในตะกร้า':mode==='credit'&&!credCust?'ยังไม่ได้เลือกลูกค้า พิมพ์ชื่อแล้วกดปุ่ม “เพิ่ม” หรือแตะชื่อในรายการ':mode==='cash'&&c<0?'รับเงินมายังไม่พอ':'';
  $('#goWhy').hidden=!why;$('#goWhy').textContent=why;
- $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='credit'?(credCust?`ขายเชื่อ ${fmt(tot)} · ${credCust.name}`:'เลือกลูกค้าก่อน'):mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
+ $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='credit'?(credCust?`บันทึกขายเชื่อ ${fmt(tot)} ให้ ${credCust.name}`:'เลือกลูกค้าก่อน'):mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
  if(mode==='qr')renderQR();
 }
 // PromptPay QR (EMVCo). Needs the owner's own PromptPay number in settings; never guessed.
@@ -2951,7 +2952,7 @@ $('#go').onclick=async()=>{
    const id='s'+now.getTime();(memo.sales[dk]??={})[id]=sale;items.forEach(i=>{if(i.tr)P[i.id].stock-=i.qty});refreshLocalSales();renderAll();
   }
   okSave=true;cart={};$('#paid').value='';resetDisc();openCart(false);
-  toast(mode==='credit'?`บันทึกขายเชื่อให้ ${sale.cust.name} แล้ว`:mode==='cash'&&sale.change>0?`บันทึกแล้ว · ทอน ${fmt(sale.change)}`:'บันทึกการขายแล้ว');
+  toast(mode==='credit'?(()=>{const e=ledger()[sale.cust.id];return `บันทึกขายเชื่อ ${fmt(total)} ให้ ${sale.cust.name} แล้ว · ยอดค้างรวม ${fmt(e?e.bal:total)}`})():mode==='cash'&&sale.change>0?`บันทึกแล้ว · ทอน ${fmt(sale.change)}`:'บันทึกการขายแล้ว');
   if(mode==='credit'){credCust=null;$('#credQ').value='';setMode('cash')}
  }catch(e){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง');console.error(e)}
  busy=false;renderCart();renderGrid();
