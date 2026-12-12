@@ -316,13 +316,11 @@ nav .badge{background:var(--redk)}
    <h2><span id="cartT">รายการขาย</span> <button id="clr">ล้างรายการ</button></h2>
    <div class="lines" id="lines"></div>
    <div class="sumrow"><span>รวม</span><span id="cnt">0 ชิ้น</span></div>
-   <div class="discrow"><span>ส่วนลด: <b id="discV">฿0</b></span><button class="btn sm" id="discB">+ ใส่ส่วนลด</button></div>
-   <div id="discBox" hidden><div class="seg" id="discSeg"><button data-dt="baht" aria-pressed="true">บาท</button><button data-dt="pct" aria-pressed="false">%</button></div><input type="number" id="discIn" min="0" step="any" inputmode="decimal" placeholder="จำนวนส่วนลด"></div>
-   <div class="totbar"><span>ยอดรวม:</span><strong id="tot">฿0</strong></div>
+         <div class="totbar"><span>ยอดรวม:</span><strong id="tot">฿0</strong></div>
    <div class="pay" id="pay"><button data-m="cash" aria-pressed="true">เงินสด</button><button data-m="qr" aria-pressed="false" hidden>QR พร้อมเพย์</button><button data-m="transfer" aria-pressed="false">โอน / บัญชี</button></div>
    <div class="cash" id="cashBox">
     <div class="quick" id="quick"></div>
-    <label for="paid">หรือพิมพ์จำนวนเงินที่รับมา</label>
+    <label for="paid">รับเงินมา (แตะปุ่มบวกเงิน หรือพิมพ์เอง)</label>
     <input type="number" id="paid" inputmode="numeric" min="0" placeholder="พอดี">
     <div class="chg" id="chg"><span>ทอน</span><strong>฿0</strong></div>
    </div>
@@ -2841,22 +2839,22 @@ function add(id,d){const p=P[id];if(!p)return false;const n=(cart[id]||0)+d;
 function sellCode(v){const hit=list().find(p=>p.code&&p.code===v);if(!hit)return false;const ok=add(hit.id,1);beep(ok);if(ok){$('#q').value='';renderGrid()}return true}
 const r2=n=>Math.round(n*100)/100;
 const cartSub=()=>Object.entries(cart).reduce((s,[id,q])=>s+(P[id]?.price||0)*q,0);
-const cartDisc=()=>{const sub=cartSub();const d=disc.t==='pct'?sub*Math.min(100,disc.v)/100:disc.v;return r2(Math.min(sub,Math.max(0,d)))};
+const cartDisc=()=>0; // no bill discount any more; old bills keep their saved disc for history/summary
 const cartTotal=()=>r2(cartSub()-cartDisc());
 function renderCart(){
  for(const id in cart)if(!P[id])delete cart[id];
  const es=Object.entries(cart),tot=cartTotal(),cnt=es.reduce((s,[,q])=>s+q,0);
  $('#lines').innerHTML=es.length?es.map(([id,q])=>{const p=P[id];return `<div class="ln"><div class="n">${esc(p.name)}<small>x${q} = ${fmt(p.price*q)}</small></div><div class="stp"><button data-id="${esc(id)}" data-d="-1" aria-label="ลด">−</button><span>${q}</span><button data-id="${esc(id)}" data-d="1" aria-label="เพิ่ม">+</button></div></div>`}).join(''):'<p class="empty">แตะสินค้าเพื่อใส่รายการขาย</p>';
  $('#cartT').textContent=`รายการขาย (#${pad4(nextNo())})`;
- $('#cnt').textContent=cnt+' ชิ้น';$('#discV').textContent=fmt(cartDisc());
+ $('#cnt').textContent=cnt+' ชิ้น';
  $('#tot').textContent=fmt(tot);$('#mtot').textContent=fmt(tot);$('#mcnt').textContent=cnt?`ดูรายการขาย · ${cnt} ชิ้น`:'ยังไม่มีรายการ';
- $('#quick').innerHTML=`<button data-v="${tot}" ${tot>0?'':'disabled'}>รับเงินพอดี<small>${fmt(tot)}</small></button>`+[100,200,500,1000].map(n=>`<button data-v="${n}" ${n<tot||!tot?'disabled':''}>รับ ฿${n.toLocaleString('th-TH')}<small>ทอน ${fmt(Math.max(0,n-tot))}</small></button>`).join('');
+ $('#quick').innerHTML=`<button data-a="exact" ${tot>0?'':'disabled'}>พอดี<small>${fmt(tot)}</small></button>`+[10,20,40,100].map(n=>`<button data-a="${n}">+ ฿${n}</button>`).join('')+'<button data-a="clr">ล้าง</button>';
  renderChange();
 }
 function renderChange(){
  const tot=cartTotal(),v=$('#paid').value,paid=v===''?tot:num(v),c=paid-tot,el=$('#chg'),has=Object.keys(cart).length>0;
  el.classList.toggle('short',c<0);el.querySelector('span').textContent=c<0?'ขาดอีก':'ทอน';el.querySelector('strong').textContent=fmt(Math.abs(c));
- $('#quick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',v===''?b===$('#quick').firstChild:num(b.dataset.v)===num(v)));
+ $('#quick').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a==='exact'&&v===''));
  $('#go').disabled=!has||(mode==='cash'&&c<0)||busy;
  $('#go').textContent=busy?'กำลังบันทึก…':!has?'คิดเงิน':mode==='qr'?`ยืนยันรับเงินแล้ว ${fmt(tot)}`:`คิดเงิน ${fmt(tot)}`;
  if(mode==='qr')renderQR();
@@ -2874,13 +2872,11 @@ function renderQR(){const tot=cartTotal();
  try{const q=qrcode(0,'M');q.addData(ppPayload(shop.pp,tot));q.make();$('#qrImg').innerHTML=q.createSvgTag(6,2);
   $('#qrInfo').textContent=`สแกนจ่าย ${fmt(tot)}${shop.ppName?' · '+shop.ppName:''}`}catch(e){console.error(e);$('#qrInfo').textContent='สร้าง QR ไม่สำเร็จ'}}
 $('#lines').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)add(b.dataset.id,+b.dataset.d)};
-$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('#paid').value=b===$('#quick').firstChild?'':b.dataset.v;renderChange()};
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,pd=$('#paid');
+ if(a==='exact')pd.value='';else if(a==='clr')pd.value='0';else pd.value=r2(num(pd.value)+num(a));renderChange()};
 $('#paid').oninput=renderChange;
-const resetDisc=()=>{disc={t:'baht',v:0};$('#discIn').value='';$('#discBox').hidden=true;$('#discSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dt==='baht'))};
+const resetDisc=()=>{disc={t:'baht',v:0}};
 $('#clr').onclick=()=>{cart={};$('#paid').value='';resetDisc();renderCart();renderGrid()};
-$('#discB').onclick=()=>{const b=$('#discBox');b.hidden=!b.hidden;if(!b.hidden)$('#discIn').focus()};
-$('#discSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;disc.t=b.dataset.dt;$('#discSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCart()};
-$('#discIn').oninput=()=>{disc.v=Math.max(0,num($('#discIn').value));renderCart()};
 $('#pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('#pay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cashBox').hidden=mode!=='cash';$('#qrBox').hidden=mode!=='qr';renderChange()};
 const openCart=o=>{$('#cart').classList.toggle('open',o);$('#shade').classList.toggle('on',o);$('#mbar').classList.toggle('hide',o)};
 $('#mbar').onclick=()=>openCart(true);$('#shade').onclick=()=>openCart(false);
@@ -2934,8 +2930,7 @@ $('#holdNow').onclick=async()=>{parkCurrent();renderCart();renderGrid();hodlg.cl
 $('#holdList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.hd){holds=holds.filter(h=>h.id!==b.dataset.hd);await saveHolds();openHold();return}
  if(b.dataset.rc){const h=holds.find(x=>x.id===b.dataset.rc);if(!h)return;holds=holds.filter(x=>x!==h);parkCurrent();
-  cart={};for(const [id,q] of Object.entries(h.cart))if(P[id])cart[id]=q;disc={...h.disc};$('#discIn').value=disc.v||'';$('#discBox').hidden=!disc.v;
-  $('#discSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dt===disc.t));
+  cart={};for(const [id,q] of Object.entries(h.cart))if(P[id])cart[id]=q;disc={t:'baht',v:0};
   renderCart();renderGrid();hodlg.close();await saveHolds();toast('เรียกบิลที่พักกลับมาแล้ว')}};
 
 // price check
