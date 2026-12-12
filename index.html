@@ -263,6 +263,11 @@ nav .badge{background:var(--redk)}
 .bill header span{display:flex;gap:6px;flex-wrap:wrap}
 .tag{background:var(--soft);color:var(--red)}
 #rcpt{display:none}
+.pimg{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.imgrow{display:flex;gap:12px;align-items:center}
+.imgbox{width:76px;height:76px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--blue);overflow:hidden;flex:none}
+.imgbox img{width:100%;height:100%;object-fit:cover}
+.imgbtn{display:flex;gap:6px;flex-wrap:wrap}
 @media(min-width:861px){
  #sell.on{display:grid;grid-template-columns:112px minmax(0,1fr) 390px;grid-template-areas:"bar bar bar" "rail main cart";gap:0 16px;align-items:start}
  .sbar{grid-area:bar}.rail{grid-area:rail}.smain{grid-area:main}.cart{grid-area:cart;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
@@ -359,6 +364,8 @@ nav .badge{background:var(--redk)}
 <dialog id="dlg"><form id="pf" method="dialog">
  <h3 id="pfT">เพิ่มสินค้า</h3>
  <div class="f"><label>ชื่อสินค้า<input type="text" name="name" required maxlength="80"></label></div>
+ <div class="imgrow"><div class="imgbox" id="pImgBox"></div><div class="imgbtn"><label class="btn sm">ถ่ายรูป<input type="file" accept="image/*" capture="environment" id="pImgCam" hidden></label><label class="btn sm">เลือกรูป<input type="file" accept="image/*" id="pImgFile" hidden></label><button type="button" class="btn sm" id="pImgDel" hidden>ลบรูป</button></div></div>
+ <p class="hint" id="pImgHint"></p>
  <div class="fg">
   <label>ราคาขาย (บาท)<input type="number" name="price" min="0" step="0.25" required inputmode="decimal"></label>
   <label>ราคาทุน (บาท)<input type="number" name="cost" min="0" step="0.01" inputmode="decimal" placeholder="ไม่ใส่ก็ได้"></label>
@@ -387,6 +394,7 @@ nav .badge{background:var(--redk)}
  <div id="sRecv" hidden>
   <div id="rcFound" class="box" hidden><div><b id="rcName"></b> <span id="rcNow"></span></div>
    <div class="fg"><label>จำนวนที่รับ<input id="rcQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>ต้นทุนต่อชิ้น (ไม่ใส่ก็ได้)<input id="rcCost" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+   <div class="acts"><button type="button" class="btn" id="rcPhoto">ถ่ายรูปสินค้า</button></div><input type="file" accept="image/*" capture="environment" id="rcPhotoF" hidden>
    <div class="acts"><button type="button" class="btn" id="rcSkip">ข้าม</button><button type="button" class="btn pri" id="rcOk">เพิ่มสต็อก</button></div></div>
   <div id="rcMiss" class="box" hidden><div id="rcMissT"></div>
    <input id="rcSearch" type="search" placeholder="พิมพ์ชื่อสินค้าเพื่อผูกบาร์โค้ดนี้" autocomplete="off"><div id="rcList"></div>
@@ -2793,7 +2801,7 @@ function renderGrid(){
  $('#grid').innerHTML=ps.map(p=>{const n=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
   const dis=!pickMode&&cls==='out';
   const pill=pickMode?'':tracked(p)?`<span class="stk">${p.stock<=0?'หมดสต็อก':'คงเหลือ '+p.stock}</span>`:'';
-  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}"${dis?' disabled':''}>${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt"><span class="ci">${svg(catIc(p.cat),22)}</span>${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span></button>`}).join('');
+  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}"${dis?' disabled':''}>${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt">${okImg(p.img)?`<img class="pimg" src="${p.img}" alt="">`:`<span class="ci">${svg(catIc(p.cat),22)}</span>`}${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span></button>`}).join('');
 }
 async function setFav(id,v){const p=P[id];if(!p)return;try{p.fav=v;renderGrid();if(db)await db.doc('products/'+id).update({fav:v,t:Date.now()})}catch(e){p.fav=!v;renderGrid();toast('บันทึกไม่สำเร็จ')}}
 async function autoFav(){const ks=lastDays(30),tally={};
@@ -2925,12 +2933,27 @@ function renderStock(){
 $('#sq').oninput=renderStock;$('#sf').onchange=renderStock;
 $('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
 const pf=$('#pf'),dlg=$('#dlg');
+const IMG_MAX=240,IMG_Q=.65,IMG_CAP=1.2e6;
+let pImg='';
+const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(s);
+async function shrink(file){const url=URL.createObjectURL(file);
+ try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+  const k=Math.min(1,IMG_MAX/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',IMG_Q)}
+ finally{URL.revokeObjectURL(url)}}
+const imgBytes=ex=>Object.values(P).reduce((s,p)=>s+(p.id===ex?0:(okImg(p.img)?p.img.length:0)),0);
+const imgRoom=(len,ex)=>!storageInfo||(imgBytes(ex)+len<=IMG_CAP&&storageInfo().used+len<=4.6e6);
+function showPImg(){$('#pImgBox').innerHTML=okImg(pImg)?`<img src="${pImg}" alt="">`:svg(catIc(pf.elements.cat.value),30);$('#pImgDel').hidden=!okImg(pImg);
+ $('#pImgHint').textContent='รูปจะถูกย่อให้เล็กอัตโนมัติ'+(storageInfo?` · รูปทั้งหมดใช้ ${Math.round((imgBytes(editId)+pImg.length)/1000)} KB จากที่กำหนดไว้ ${IMG_CAP/1000} KB`:'')}
+async function pickImg(f){if(!f)return;try{const d=await shrink(f);if(!imgRoom(d.length,editId)){toast('พื้นที่เก็บรูปเต็มแล้ว ลบรูปสินค้าที่ไม่ใช้ก่อน');return}pImg=d;showPImg()}catch(e){console.error(e);toast('อ่านรูปไม่ได้ ลองรูปอื่น')}}
+for(const id of ['pImgCam','pImgFile'])$('#'+id).onchange=e=>{const f=e.target.files[0];e.target.value='';pickImg(f)};
+$('#pImgDel').onclick=()=>{pImg='';showPImg()};
 function openP(id){editId=id||null;const p=id?P[id]:{name:'',price:'',cost:'',stock:0,min:5,cat:cat&&cat!==FAV?cat:'',code:''};
- $('#pfT').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';for(const k of['name','price','cost','stock','min','cat','code'])pf.elements[k].value=p[k]??'';pf.elements.trk.checked=id?tracked(p):false;pf.elements.fav.checked=!!p.fav;
+ $('#pfT').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';for(const k of['name','price','cost','stock','min','cat','code'])pf.elements[k].value=p[k]??'';pf.elements.trk.checked=id?tracked(p):false;pf.elements.fav.checked=!!p.fav;pImg=okImg(p.img)?p.img:'';showPImg();
  const d=$('#pDel');d.hidden=!id;d.textContent='ลบสินค้า';d.dataset.sure='';dlg.showModal()}
 $('#addP').onclick=()=>openP();pf.elements.stock.oninput=()=>{if(!editId&&num(pf.elements.stock.value)>0)pf.elements.trk.checked=true};$('#pCancel').onclick=()=>dlg.close();
 pf.onsubmit=async e=>{e.preventDefault();const f=pf.elements;
- const p={name:f.name.value.trim(),price:num(f.price.value),cost:num(f.cost.value),stock:Math.round(num(f.stock.value)),min:Math.round(num(f.min.value)),cat:f.cat.value.trim(),code:f.code.value.trim(),trk:f.trk.checked,fav:f.fav.checked};
+ const p={name:f.name.value.trim(),price:num(f.price.value),cost:num(f.cost.value),stock:Math.round(num(f.stock.value)),min:Math.round(num(f.min.value)),cat:f.cat.value.trim(),code:f.code.value.trim(),trk:f.trk.checked,fav:f.fav.checked,img:okImg(pImg)?pImg:''};
  if(!p.name)return;
  if(p.code){const dup=Object.values(P).find(x=>x.code===p.code&&x.id!==editId);if(dup){toast('บาร์โค้ดนี้ใช้กับ '+dup.name+' แล้ว');return}}
  dlg.close();
@@ -2990,7 +3013,7 @@ async function exportCsv(){const ks=rangeKeys();if(ks.length>400){toast('เล�
 $('#csvB').onclick=exportCsv;
 function renderStor(){const el=$('#stor');if(!storageInfo){el.hidden=true;return}const si=storageInfo();el.hidden=false;
  const days=si.lastBackup?Math.floor((Date.now()-si.lastBackup)/864e5):null;
- el.innerHTML=`<b>ที่เก็บข้อมูลบนเครื่องนี้</b><p>ใช้พื้นที่ไปประมาณ ${si.pct}% · สำรองข้อมูลล่าสุด: ${si.lastBackup?(days===0?'วันนี้':days+' วันที่แล้ว'):'ยังไม่เคย'}${days===null||days>7?' <span class="warnt">แนะนำให้สำรองข้อมูลตอนนี้ (แท็บ สินค้า &amp; สต็อก ปุ่ม สำรองข้อมูล)</span>':''}</p>`+
+ el.innerHTML=`<b>ที่เก็บข้อมูลบนเครื่องนี้</b><p>ใช้พื้นที่ไปประมาณ ${si.pct}% · รูปสินค้า ${Math.round(imgBytes()/1000)} KB จาก ${IMG_CAP/1000} KB · สำรองข้อมูลล่าสุด: ${si.lastBackup?(days===0?'วันนี้':days+' วันที่แล้ว'):'ยังไม่เคย'}${days===null||days>7?' <span class="warnt">แนะนำให้สำรองข้อมูลตอนนี้ (แท็บ สินค้า &amp; สต็อก ปุ่ม สำรองข้อมูล)</span>':''}</p>`+
   (si.old?`<p>มีบิลเก่ากว่า 120 วัน ${si.old} บิล ถ้าพื้นที่ใกล้เต็ม กดย่อได้ (เก็บยอดรวมรายวันและสินค้าขายดีไว้ แต่รายละเอียดแต่ละบิลจะหายไป) <b>ควรสำรองข้อมูลและส่งออก CSV ก่อน</b></p><button class="btn sm" id="cmpB">ย่อบิลเก่า</button>`:'')}
 $('#stor').onclick=e=>{const b=e.target.closest('#cmpB');if(!b||!compactOld)return;
  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อยืนยัน (ย้อนกลับไม่ได้)';return}
@@ -3096,6 +3119,9 @@ $('#rcOk').onclick=async()=>{const p=rc.cur,n=Math.round(num($('#rcQty').value))
  try{await lsUpd(p.id,d);rc.hist.push({k:'recv',id:p.id,prev});$('#rcUndo').disabled=false;rcLog(`รับ ${p.name} +${n} → ${s}`);rc.cur=null;rc.code='';$('#rcFound').hidden=true;sMsg('รับแล้ว สแกนชิ้นต่อไปได้เลย');lastCode=''}
  catch(err){console.error(err);toast('บันทึกไม่สำเร็จ')}};
 const rcSkip=()=>{rc.cur=null;rc.code='';$('#rcFound').hidden=true;$('#rcMiss').hidden=true;lastCode='';sMsg('สแกนชิ้นต่อไปได้เลย')};
+$('#rcPhoto').onclick=()=>{if(rc.cur)$('#rcPhotoF').click()};
+$('#rcPhotoF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!rc.cur)return;const id=rc.cur.id,nm=rc.cur.name;
+ try{const d=await shrink(f);if(!imgRoom(d.length,id)){toast('พื้นที่เก็บรูปเต็มแล้ว');return}await lsUpd(id,{img:d,t:Date.now()});toast('บันทึกรูปแล้ว');rcLog('ถ่ายรูป '+nm)}catch(err){console.error(err);toast('บันทึกรูปไม่สำเร็จ')}};
 $('#rcSkip').onclick=rcSkip;$('#rcSkip2').onclick=rcSkip;
 $('#rcNew').onclick=async()=>{const c=rc.code;await closeScan();openP();pf.elements.code.value=c};
 $('#rcUndo').onclick=async()=>{const h=rc.hist.pop();if(!h)return;$('#rcUndo').disabled=!rc.hist.length;
