@@ -144,6 +144,43 @@ dialog h3{margin:0;font-size:22px}
 }
 @media(max-width:600px){nav button{font-size:14.5px;padding:12px 4px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td.num{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}.fg{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* calm theme: neutral surfaces, ONE accent (green), orange only for low/out stock */
+:root{--bg:light-dark(#f4f6f7,#14171a);--card:light-dark(#fff,#1e2226);--ink:light-dark(#1f2933,#eef1f3);--mute:light-dark(#5f6b76,#a3adb6);--line:light-dark(#dde2e6,#343b42);--red:light-dark(#1f6f4a,#3aa874);--redk:light-dark(#b54708,#ffa860);--yel:light-dark(#e7f0ea,#243229);--ok:light-dark(#1f6f4a,#4fd48a);--warn:light-dark(#b54708,#ffb35c)}
+:focus-visible{outline:3px solid var(--red)}
+header{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+.top h1 button{color:var(--ink)}.clock{color:var(--mute);opacity:1}
+nav button{color:var(--mute);opacity:1;border-radius:12px 12px 0 0}
+nav button[aria-current=true]{background:var(--bg);color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+nav .badge{background:var(--warn);color:#fff}
+#note{background:var(--yel);color:var(--ink);border-bottom:1px solid var(--line)}
+.btn.scan{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.pay button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.p{padding:12px;gap:6px;min-height:132px}
+.p .ini{width:36px;height:36px;border-radius:10px;background:light-dark(#eef1f3,#2a3036);color:var(--mute);display:grid;place-items:center;font-weight:700;font-size:17px}
+.p .stk{position:absolute;top:10px;inset-inline-end:10px;font-size:13px;padding:2px 10px;border-radius:99px;background:light-dark(#eef1f3,#2a3036);color:var(--mute);font-weight:600}
+.p.low .stk{background:light-dark(#fdf0e3,#4a3415);color:var(--warn)}
+.p.out .stk,.p:disabled .stk{background:light-dark(#fdf0e3,#4a3415);color:var(--warn)}
+.p b{margin-top:2px;font-size:17px}
+.p .foot{display:flex;align-items:center;justify-content:space-between}
+.p .pr{color:var(--ink);font-size:24px}
+.p .plus{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:24px;line-height:1;color:var(--red);font-weight:600}
+.p:active .plus{background:var(--red);color:#fff}
+.p:disabled .plus{visibility:hidden}
+.p .q{inset-inline-end:auto;inset-inline-start:-8px;top:-8px}
+.p.out,.p:disabled{opacity:.6}
+.cart{border-radius:16px}
+.cart h2{font-size:20px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sumrow{display:flex;justify-content:space-between;color:var(--mute);margin-top:10px;font-size:16px}
+.total{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+.total strong{color:var(--ink);font-size:42px}
+.total span{font-weight:600}
+.kpi .big{background:var(--red)}
+.day i{background:light-dark(#b9cdc2,#3c5a49)}.day.today i{background:var(--red)}
+.tag{background:light-dark(#eef1f3,#2a3036);color:var(--mute)}
+.mbar,.go{background:var(--red)}
+.quick button{background:light-dark(#eef1f3,#2a3036)}
+#sell.on{grid-template-columns:minmax(0,1fr) 380px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -151,9 +188,9 @@ dialog h3{margin:0;font-size:22px}
 <header>
  <div class="top"><h1><button id="shopName" title="แก้ชื่อร้าน">ร้านชำ</button></h1><span class="clock" id="clock"></span></div>
  <nav>
-  <button data-v="sell" aria-current="true">🛒 ขาย</button>
-  <button data-v="stock">📦 สินค้า &amp; สต็อก<span class="badge" id="lowBadge" hidden></span></button>
-  <button data-v="sum">📊 สรุปยอด</button>
+  <button data-v="sell" aria-current="true">ขาย</button>
+  <button data-v="stock">สินค้า &amp; สต็อก<span class="badge" id="lowBadge" hidden></span></button>
+  <button data-v="sum">สรุปยอด</button>
  </nav>
 </header>
 <div id="note"></div>
@@ -162,15 +199,16 @@ dialog h3{margin:0;font-size:22px}
   <div>
    <div class="bar">
     <input type="search" id="q" placeholder="ค้นหาสินค้า หรือยิงบาร์โค้ดแล้วกด Enter" autocomplete="off">
-    <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>สแกน</button>
+    <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>สแกนบาร์โค้ด</button>
    </div>
    <div class="chips" id="cats"></div>
    <div class="grid" id="grid"><p class="empty">กำลังโหลดสินค้า…</p></div>
   </div>
   <aside class="cart" id="cart">
-   <h2>ตะกร้า <button id="clr">ล้าง</button></h2>
+   <h2><span id="cartT">รายการปัจจุบัน</span> <button id="clr">ล้างรายการ</button></h2>
    <div class="lines" id="lines"></div>
-   <div class="total"><span>รวม</span><strong id="tot">฿0</strong></div>
+   <div class="sumrow"><span>จำนวนรวม</span><span id="cnt">0 ชิ้น</span></div>
+   <div class="total"><span>ยอดรวมทั้งสิ้น</span><strong id="tot">฿0</strong></div>
    <div class="pay" id="pay"><button data-m="cash" aria-pressed="true">เงินสด</button><button data-m="transfer" aria-pressed="false">โอน / พร้อมเพย์</button></div>
    <div class="cash" id="cashBox">
     <label for="paid">รับเงินมา</label>
@@ -307,7 +345,7 @@ function renderGrid(){
  const ps=list().filter(p=>(!cat||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q)));
  if(!Object.keys(P).length){$('#grid').innerHTML=`<p class="empty">ยังไม่มีสินค้า ไปที่แท็บ “สินค้า &amp; สต็อก” เพื่อเพิ่มสินค้าก่อน</p>`;return}
  $('#grid').innerHTML=ps.length?ps.map(p=>{const q=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
-  return `<button class="p ${cls}" data-id="${esc(p.id)}"${cls==='out'?' disabled':''}>${q?`<span class="q">${q}</span>`:''}<b>${esc(p.name)}</b><span class="pr">${fmt(p.price)}</span><small>${!tracked(p)?'&nbsp;':p.stock<=0?'หมดสต็อก':'เหลือ '+p.stock}</small></button>`}).join(''):`<p class="empty">ไม่พบสินค้า</p>`;
+  return `<button class="p ${cls}" data-id="${esc(p.id)}"${cls==='out'?' disabled':''}>${q?`<span class="q">${q}</span>`:''}<span class="ini">${esc([...p.name.trim()][0]||'')}</span>${tracked(p)?`<span class="stk">${p.stock<=0?'หมดสต็อก':'คงเหลือ '+p.stock}</span>`:''}<b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">+</span></span></button>`}).join(''):`<p class="empty">ไม่พบสินค้า</p>`;
 }
 $('#grid').onclick=e=>{const b=e.target.closest('.p');if(b)add(b.dataset.id,1)};
 $('#q').oninput=renderGrid;
@@ -324,7 +362,7 @@ function renderCart(){
  for(const id in cart)if(!P[id])delete cart[id];
  const es=Object.entries(cart),tot=cartTotal(),cnt=es.reduce((s,[,q])=>s+q,0);
  $('#lines').innerHTML=es.length?es.map(([id,q])=>{const p=P[id];return `<div class="ln"><div class="n">${esc(p.name)}<small>${fmt(p.price)}</small></div><div class="stp"><button data-id="${esc(id)}" data-d="-1" aria-label="ลด">−</button><span>${q}</span><button data-id="${esc(id)}" data-d="1" aria-label="เพิ่ม">+</button></div><div class="t">${fmt(p.price*q)}</div></div>`}).join(''):'<p class="empty">แตะสินค้าเพื่อใส่ตะกร้า</p>';
- $('#tot').textContent=fmt(tot);$('#mtot').textContent=fmt(tot);$('#mcnt').textContent=cnt?`ดูตะกร้า · ${cnt} ชิ้น`:'ตะกร้าว่าง';
+ $('#tot').textContent=fmt(tot);$('#cnt').textContent=cnt+' ชิ้น';$('#cartT').textContent=es.length?`รายการปัจจุบัน (${es.length} รายการ)`:'รายการปัจจุบัน';$('#mtot').textContent=fmt(tot);$('#mcnt').textContent=cnt?`ดูตะกร้า · ${cnt} ชิ้น`:'ตะกร้าว่าง';
  const notes=[20,50,100,500,1000].filter(n=>n>=tot).slice(0,3);
  $('#quick').innerHTML=[`<button data-v="${tot}">พอดี</button>`,...notes.map(n=>`<button data-v="${n}">${n}</button>`)].join('');
  renderChange();
