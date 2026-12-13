@@ -302,8 +302,7 @@ nav .badge{background:var(--redk)}
 .dragging{opacity:.3}
 .p img{-webkit-user-drag:none}
 .dghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;transform:scale(1.06) rotate(1.5deg);box-shadow:0 10px 28px #0005;margin:0!important}
-.p .unfav{margin-top:6px;padding:7px 6px;border-radius:10px;border:1.5px solid #c62828;color:#c62828;background:#fff;text-align:center;font-size:13.5px;font-weight:600;line-height:1.2}
-.p .unfav.sure{background:#c62828;color:#fff}
+.p .unfav{position:absolute;top:4px;inset-inline-start:4px;width:34px;height:34px;border-radius:99px;background:#fff;border:2px solid #c62828;color:#c62828;display:grid;place-items:center;font-size:16px;font-weight:700;z-index:2;line-height:1}
 .dhint{margin:0 0 8px;color:var(--mute);font-size:13.5px}
 /* credit */
 #syForm[hidden],#sydlg [hidden]{display:none!important}
@@ -2874,7 +2873,7 @@ const IC={"star": "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.
 const svg=(d,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const catIc=c=>{c=c||'';return IC[/เครื่องดื่ม/.test(c)?'drink':/ขนมซอง/.test(c)?'snack':/ขนม/.test(c)?'cookie':/เครื่องปรุง/.test(c)?'jar':/บะหมี่/.test(c)?'bowl':/กระป๋อง/.test(c)?'can':/ข้าว|น้ำตาล|น้ำมัน/.test(c)?'sack':/ของใช้/.test(c)?'home':/สด|แช่เย็น/.test(c)?'snow':'box']};
 const FAV='★',modeName={cash:'เงินสด',qr:'พร้อมเพย์ QR',transfer:'โอน',credit:'ขายเชื่อ',repay:'รับชำระเครดิต'};
-let layout={cats:[],prods:{}},dragSt=false,pickMode=false,disc={t:'baht',v:0},holds=[],shop={},storageInfo=null,compactOld=null,creditAll=null,custAll=null,onData=null,credCust=null,rawCache={},dayCache={},catInit=false;
+let layout={cats:[],prods:{}},dragSt=false,editFav=false,pickMode=false,disc={t:'baht',v:0},holds=[],shop={},storageInfo=null,compactOld=null,creditAll=null,custAll=null,onData=null,credCust=null,rawCache={},dayCache={},catInit=false;
 const pad4=n=>String(n).padStart(4,'0');
 const nextNo=()=>todaySales.reduce((m,s)=>Math.max(m,s.no||0),0)+1;
 
@@ -2895,16 +2894,17 @@ function renderGrid(){
  const nfav=Object.values(P).filter(p=>p.fav).length;
  const ps=list().filter(p=>(pickMode||cat===''||(cat===FAV?p.fav:p.cat===cat))&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q)));
  {const ol=layout.prods[cat===FAV?'FAV':cat||'ALL'];if(ol&&!pickMode){const ix=new Map(ol.map((id,i)=>[id,i]));ps.sort((a,b)=>(ix.has(a.id)?ix.get(a.id):1e9)-(ix.has(b.id)?ix.get(b.id):1e9))}}
+ if(cat!==FAV||pickMode)editFav=false;
  const tb=$('#ptb');
  if(pickMode)tb.innerHTML=`<div class="pbar"><span>แตะสินค้าเพื่อเพิ่มหรือเอาออกจากยอดนิยม (ตอนนี้ ${nfav} รายการ)</span><button class="btn pri sm" id="pickDone">เสร็จ</button></div>`;
- else if(cat===FAV)tb.innerHTML=`<div class="pbar"><span>สินค้าที่ขายประจำของร้าน</span><span><button class="btn sm" id="pickOn">+ เลือกสินค้ายอดนิยม</button> <button class="btn sm" id="pickAuto">เติมจากยอดขายจริง</button></span></div>`;
+ else if(cat===FAV)tb.innerHTML=`<div class="pbar"><span>${editFav?'โหมดแก้ไข: แตะ ✕ ที่การ์ดเพื่อนำออกจากยอดนิยม':'สินค้าที่ขายประจำของร้าน'}</span><span><button class="btn sm" id="pickOn">+ เลือกสินค้ายอดนิยม</button> <button class="btn sm${editFav?' pri':''}" id="favEdit">${editFav?'เสร็จ':'แก้ไข'}</button> <button class="btn sm" id="pickAuto">เติมจากยอดขายจริง</button></span></div>`;
  else tb.innerHTML=(!q&&!layout.cats.length&&!Object.keys(layout.prods).length)?'<p class="dhint">กดค้างที่สินค้าหรือหมวด แล้วลากเพื่อจัดเรียงตามที่ใช้บ่อย</p>':'';
  if(!Object.keys(P).length){$('#grid').innerHTML=`<p class="empty">ยังไม่มีสินค้า ไปที่แท็บ “สินค้า &amp; สต็อก” เพื่อเพิ่มสินค้าก่อน</p>`;return}
  if(!ps.length){$('#grid').innerHTML=cat===FAV&&!q?`<p class="empty">ยังไม่มีสินค้ายอดนิยม กด “+ เลือกสินค้ายอดนิยม” แล้วแตะสินค้าที่ขายประจำ</p>`:`<p class="empty">ไม่พบสินค้า</p>`;return}
  $('#grid').innerHTML=ps.map(p=>{const n=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
   const dis=!pickMode&&cls==='out';
   const pill=pickMode?'':tracked(p)?`<span class="stk">${p.stock<=0?'หมดสต็อก':'คงเหลือ '+p.stock}</span>`:'';
-  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}" data-k="${esc(p.id)}"${dis?' disabled':''}>${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt">${okImg(p.img)?`<img class="pimg" src="${p.img}" alt="">`:`<span class="ci">${svg(catIc(p.cat),22)}</span>`}${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span>${cat===FAV&&!pickMode?`<span class="unfav" data-unfav="${esc(p.id)}" role="button">− นำสินค้ายอดนิยมออก</span>`:''}</button>`}).join('');
+  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}" data-k="${esc(p.id)}"${dis?' disabled':''}>${cat===FAV&&editFav&&!pickMode?`<span class="unfav" data-unfav="${esc(p.id)}" role="button" aria-label="นำออกจากยอดนิยม">✕</span>`:''}${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt">${okImg(p.img)?`<img class="pimg" src="${p.img}" alt="">`:`<span class="ci">${svg(catIc(p.cat),22)}</span>`}${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span></button>`}).join('');
 }
 async function setFav(id,v){const p=P[id];if(!p)return;try{p.fav=v;renderGrid();if(db)await db.doc('products/'+id).update({fav:v,t:Date.now()})}catch(e){p.fav=!v;renderGrid();toast('บันทึกไม่สำเร็จ')}}
 async function autoFav(){const ks=lastDays(30),tally={};
@@ -2913,8 +2913,8 @@ async function autoFav(){const ks=lastDays(30),tally={};
  if(!ids.length){toast('ยังไม่มีข้อมูลการขายให้เลือก');return}
  for(const id of ids)await setFav(id,true);toast(`เพิ่ม ${ids.length} รายการขายดีเข้ายอดนิยมแล้ว แก้ไขได้ภายหลัง`)}
 $('#ptb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='pickOn'){pickMode=true;renderGrid()}else if(b.id==='pickDone'){pickMode=false;renderGrid()}else if(b.id==='pickAuto')autoFav()};
-$('#grid').onclick=e=>{const u=e.target.closest('[data-unfav]');if(u){e.stopPropagation();if(!u.classList.contains('sure')){u.classList.add('sure');u.textContent='แตะอีกครั้งเพื่อยืนยันนำออก';setTimeout(()=>{if(u.isConnected){u.classList.remove('sure');u.textContent='− นำสินค้ายอดนิยมออก'}},3000);return}setFav(u.dataset.unfav,false);toast('นำออกจากยอดนิยมแล้ว (เพิ่มกลับได้ที่ + เลือกสินค้ายอดนิยม)');return}const b=e.target.closest('.p');if(!b)return;if(pickMode)setFav(b.dataset.id,!P[b.dataset.id]?.fav);else add(b.dataset.id,1)};
+ if(b.id==='favEdit'){editFav=!editFav;renderGrid()}else if(b.id==='pickOn'){pickMode=true;renderGrid()}else if(b.id==='pickDone'){pickMode=false;renderGrid()}else if(b.id==='pickAuto')autoFav()};
+$('#grid').onclick=e=>{const u=e.target.closest('[data-unfav]');if(u){e.stopPropagation();setFav(u.dataset.unfav,false);toast('นำออกจากยอดนิยมแล้ว (เพิ่มกลับได้ที่ + เลือกสินค้ายอดนิยม)');return}const b=e.target.closest('.p');if(!b)return;if(editFav)return;if(pickMode)setFav(b.dataset.id,!P[b.dataset.id]?.fav);else add(b.dataset.id,1)};
 $('#q').oninput=renderGrid;
 $('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;
  if(sellCode(v))return;
