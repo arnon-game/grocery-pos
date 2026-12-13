@@ -302,7 +302,8 @@ nav .badge{background:var(--redk)}
 .dragging{opacity:.3}
 .p img{-webkit-user-drag:none}
 .dghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;transform:scale(1.06) rotate(1.5deg);box-shadow:0 10px 28px #0005;margin:0!important}
-.p .unfav{position:absolute;top:4px;inset-inline-start:4px;width:30px;height:30px;border-radius:99px;background:#fff;border:1.5px solid #c62828;color:#c62828;display:grid;place-items:center;font-size:15px;font-weight:700;z-index:2;line-height:1}
+.p .unfav{margin-top:6px;padding:7px 6px;border-radius:10px;border:1.5px solid #c62828;color:#c62828;background:#fff;text-align:center;font-size:13.5px;font-weight:600;line-height:1.2}
+.p .unfav.sure{background:#c62828;color:#fff}
 .dhint{margin:0 0 8px;color:var(--mute);font-size:13.5px}
 /* credit */
 #syForm[hidden],#sydlg [hidden]{display:none!important}
@@ -2903,7 +2904,7 @@ function renderGrid(){
  $('#grid').innerHTML=ps.map(p=>{const n=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
   const dis=!pickMode&&cls==='out';
   const pill=pickMode?'':tracked(p)?`<span class="stk">${p.stock<=0?'หมดสต็อก':'คงเหลือ '+p.stock}</span>`:'';
-  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}" data-k="${esc(p.id)}"${dis?' disabled':''}>${cat===FAV&&!pickMode?`<span class="unfav" data-unfav="${esc(p.id)}" role="button" aria-label="เอาออกจากยอดนิยม">✕</span>`:''}${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt">${okImg(p.img)?`<img class="pimg" src="${p.img}" alt="">`:`<span class="ci">${svg(catIc(p.cat),22)}</span>`}${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span></button>`}).join('');
+  return `<button class="p ${cls}${pickMode&&p.fav?' fav':''}" data-id="${esc(p.id)}" data-k="${esc(p.id)}"${dis?' disabled':''}>${n&&!pickMode?`<span class="q">${n}</span>`:''}<span class="pt">${okImg(p.img)?`<img class="pimg" src="${p.img}" alt="">`:`<span class="ci">${svg(catIc(p.cat),22)}</span>`}${pill}</span><b>${esc(p.name)}</b><span class="foot"><span class="pr">${fmt(p.price)}</span><span class="plus" aria-hidden="true">${pickMode?(p.fav?'★':'☆'):'+'}</span></span>${cat===FAV&&!pickMode?`<span class="unfav" data-unfav="${esc(p.id)}" role="button">− นำสินค้ายอดนิยมออก</span>`:''}</button>`}).join('');
 }
 async function setFav(id,v){const p=P[id];if(!p)return;try{p.fav=v;renderGrid();if(db)await db.doc('products/'+id).update({fav:v,t:Date.now()})}catch(e){p.fav=!v;renderGrid();toast('บันทึกไม่สำเร็จ')}}
 async function autoFav(){const ks=lastDays(30),tally={};
@@ -2913,7 +2914,7 @@ async function autoFav(){const ks=lastDays(30),tally={};
  for(const id of ids)await setFav(id,true);toast(`เพิ่ม ${ids.length} รายการขายดีเข้ายอดนิยมแล้ว แก้ไขได้ภายหลัง`)}
 $('#ptb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='pickOn'){pickMode=true;renderGrid()}else if(b.id==='pickDone'){pickMode=false;renderGrid()}else if(b.id==='pickAuto')autoFav()};
-$('#grid').onclick=e=>{const u=e.target.closest('[data-unfav]');if(u){e.stopPropagation();setFav(u.dataset.unfav,false);toast('เอาออกจากยอดนิยมแล้ว (เพิ่มกลับได้ที่ + เลือกสินค้ายอดนิยม)');return}const b=e.target.closest('.p');if(!b)return;if(pickMode)setFav(b.dataset.id,!P[b.dataset.id]?.fav);else add(b.dataset.id,1)};
+$('#grid').onclick=e=>{const u=e.target.closest('[data-unfav]');if(u){e.stopPropagation();if(!u.classList.contains('sure')){u.classList.add('sure');u.textContent='แตะอีกครั้งเพื่อยืนยันนำออก';setTimeout(()=>{if(u.isConnected){u.classList.remove('sure');u.textContent='− นำสินค้ายอดนิยมออก'}},3000);return}setFav(u.dataset.unfav,false);toast('นำออกจากยอดนิยมแล้ว (เพิ่มกลับได้ที่ + เลือกสินค้ายอดนิยม)');return}const b=e.target.closest('.p');if(!b)return;if(pickMode)setFav(b.dataset.id,!P[b.dataset.id]?.fav);else add(b.dataset.id,1)};
 $('#q').oninput=renderGrid;
 $('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;
  if(sellCode(v))return;
