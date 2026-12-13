@@ -3251,7 +3251,8 @@ $('#cdDel').onclick=async()=>{const e=ledger()[cdId];if(!e||Math.abs(e.bal)>=.00
  delete $('#cdDel').dataset.sure;$('#cdDel').textContent='ลบลูกค้า';
  try{if(db)await db.doc('customers/'+cdId).delete();if(credCust&&credCust.id===cdId)credCust=null;cdlg.close();toast('ลบลูกค้าแล้ว');renderCreditView();renderCredPick();renderChange()}catch(err){toast('ลบไม่สำเร็จ')}};
 cdlg.addEventListener('close',()=>{const b=$('#cdDel');delete b.dataset.sure;b.textContent='ลบลูกค้า'});
-onData=()=>{renderCreditView();if(cdlg.open)renderCust();if(mode==='credit'){const c=credCust&&ledger()[credCust.id];renderCredPick()}};
+let sumT=0;
+onData=()=>{rawCache={};dayCache={};if($('#sum').classList.contains('on')){clearTimeout(sumT);sumT=setTimeout(()=>renderSum(false),150)}renderCreditView();if(cdlg.open)renderCust();if(mode==='credit'){const c=credCust&&ledger()[credCust.id];renderCredPick()}};
 
 // settings (shop name, PromptPay)
 function applyShop(d){if(d)shop=d;$('#shopName').textContent=shop.name||'ร้านชำ';
@@ -3375,7 +3376,7 @@ $('#imp').onclick=async()=>{const b=$('#imp'),pl=importPlan();
 // ---------- data ----------
 function subSales(){if(unsubSales)unsubSales();subDay=dayKey(new Date());todaySales=[];
  unsubSales=db.collection('days/'+subDay+'/sales').onSnapshot(s=>{todaySales=s.docs.map(d=>({...d.data(),_id:d.id}));if($('#sum').classList.contains('on'))renderSum(false)},e=>console.error(e))}
-setInterval(()=>{if(db&&subDay&&subDay!==dayKey(new Date())){pastCache={};subSales()}},60000);
+setInterval(()=>{if(db&&subDay&&subDay!==dayKey(new Date())){pastCache={};rawCache={};dayCache={};subSales();renderAll()}},30000);
 
 renderAll();fromHash();
 
