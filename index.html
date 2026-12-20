@@ -124,6 +124,9 @@ dialog h3{margin:0;font-size:22px}
 #reader{width:100%;min-height:60px;border-radius:14px;overflow:hidden;background:#000}
 #reader:empty{display:none}
 #reader video{width:100%!important;display:block}
+#reader{position:relative;outline:3px solid transparent;transition:outline-color .15s}#reader.hit{outline-color:#22c55e}
+.sguide{position:absolute;left:5%;top:20%;width:90%;height:60%;border:2px solid rgba(255,255,255,.75);border-radius:12px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+#sTorch.on{background:#facc15;color:#000}
 #sMsg{margin:0;font-weight:600;text-align:center}
 #sNew{text-align:center}
 #sPhotoL{display:inline-flex;align-items:center}
@@ -457,6 +460,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
 <dialog id="sdlg"><div class="sc">
  <h3>สแกนบาร์โค้ด</h3>
  <div id="reader"></div>
+ <button type="button" class="btn" id="sTorch" hidden>🔦 ไฟฉาย</button>
  <p id="sMsg">กำลังเปิดกล้อง…</p>
  <div id="sRecv" hidden>
   <div id="rcFound" class="box" hidden><div><b id="rcName"></b> <span id="rcNow"></span></div>
@@ -3273,11 +3277,21 @@ function refreshLocalSales(){todaySales=Object.entries(memo.sales[dayKey(new Dat
 const LIVE=!window.claude&&!!navigator.mediaDevices?.getUserMedia;
 let scanner=null,scanTarget='sell',lastCode='',lastAt=0,newCode='';
 const sdlg=$('#sdlg'),sMsg=t=>{$('#sMsg').textContent=t};
-const loadLib=()=>window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';x.onload=ok;x.onerror=no;document.head.append(x)});
+const LIBS=['./html5-qrcode.min.js','https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'];
+let libP=null;
+const loadLib=()=>window.Html5Qrcode?Promise.resolve():libP||(libP=new Promise(async(ok,no)=>{
+ for(const u of LIBS){try{await new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=j;document.head.append(x)});if(window.Html5Qrcode)return ok()}catch(e){}}
+ libP=null;no(new Error('lib'))}));
+// ตัวสแกนเร็วของ browser (BarcodeDetector, Chrome/Android) ใช้ก่อน ถ้าไม่มี (iPhone/Safari) ใช้ html5-qrcode สำรอง
+// กล้องอ่านเฉพาะ EAN-13/EAN-8 (บาร์โค้ดสินค้าอุปโภคบริโภค) เพื่อให้ไว ส่วน Code128/QR ใช้เครื่องสแกน USB/บลูทูธแทน
+const probeNative=(async()=>{try{return 'BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13')}catch(e){return false}})();
+probeNative.then(ok=>{if(!ok&&LIVE)(window.requestIdleCallback||setTimeout)(()=>loadLib().catch(()=>{}))});
+let gen=0,stream=null,vid=null,raf=0,det=null,usingNative=false,cvs=null,seenAt=0;
 const mkScanner=()=>{if(scanner)return scanner;const F=Html5QrcodeSupportedFormats;
- scanner=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE],experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});return scanner};
-function onCode(code){code=String(code).trim();if(!code)return;const now=Date.now();
- if(code===lastCode&&now-lastAt<2000)return;lastCode=code;lastAt=now;
+ scanner=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8],experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});return scanner};
+function onCode(code,force){code=String(code).trim();if(!code)return;const now=Date.now();
+ if(!force&&code===lastCode&&now-lastAt<2000)return;lastCode=code;lastAt=now;
+ $('#reader').classList.add('hit');setTimeout(()=>$('#reader').classList.remove('hit'),250);
  if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
  if(scanTarget==='recv'){recvCode(code);return}
  if(scanTarget==='price'){const hit=list().find(p=>p.code===code);beep(!!hit);sMsg(hit?`${hit.name} · ${fmt(hit.price)} · ${tracked(hit)?(hit.stock>0?'คงเหลือ '+hit.stock:'หมดสต็อก'):'ไม่นับสต็อก'}`:`ไม่พบสินค้ารหัส ${code}`);return}
@@ -3287,20 +3301,55 @@ function onCode(code){code=String(code).trim();if(!code)return;const now=Date.no
  if(hit){const ok=add(hit.id,1);beep(ok);sMsg(ok?`เพิ่ม ${hit.name} แล้ว · ตะกร้ารวม ${fmt(cartTotal())}`:`${hit.name} หมดสต็อก/ครบจำนวนที่มี`);newCode=''}
  else{newCode=code;beep(false);sMsg(`ไม่พบสินค้ารหัส ${code}`)}
 }
-async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;$('#sRecv').hidden=target!=='recv';$('#sMsg').classList.toggle('big',target==='price');if(target==='recv')rcReset();
+// สแกนด้วย BarcodeDetector: กล้อง 1280x720 โฟกัสต่อเนื่อง ตัดภาพเฉพาะกรอบกลางก่อนอ่าน
+async function startNative(g){
+ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:'continuous'}]}});
+ if(g!==gen){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;const tr=s.getVideoTracks()[0];
+ try{await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ vid=document.createElement('video');vid.setAttribute('playsinline','');vid.muted=true;vid.srcObject=s;
+ $('#reader').replaceChildren(vid,Object.assign(document.createElement('div'),{className:'sguide'}));
+ await vid.play();if(g!==gen)return;
+ det=new BarcodeDetector({formats:['ean_13','ean_8']});cvs=document.createElement('canvas');const cx=cvs.getContext('2d',{willReadFrequently:false});
+ let busy=false;
+ const tick=async()=>{if(g!==gen)return;raf=requestAnimationFrame(tick);if(busy||vid.readyState<2||!vid.videoWidth)return;busy=true;
+  try{const vw=vid.videoWidth,vh=vid.videoHeight,sw=Math.round(vw*.9),sh=Math.round(vh*.6),sx=(vw-sw)>>1,sy=(vh-sh)>>1;
+   if(cvs.width!==sw||cvs.height!==sh){cvs.width=sw;cvs.height=sh}
+   cx.drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);
+   const r=await det.detect(cvs);const now=Date.now();
+   if(r.length){const c=r[0].rawValue;const again=!(c===lastCode&&now-seenAt<700);seenAt=now;if(again)onCode(c,true)}}
+  catch(e){}busy=false};
+ raf=requestAnimationFrame(tick);
+}
+async function startFallback(g){
+ await loadLib();if(g!==gen)return;mkScanner();
+ await scanner.start({facingMode:'environment'},{fps:15,disableFlip:true,videoConstraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:'continuous'}]},qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.6,w*.45))}),aspectRatio:1.333},c=>onCode(c),()=>{});
+}
+const camTrack=()=>stream?stream.getVideoTracks()[0]:null;
+function setupTorch(){const b=$('#sTorch');b.hidden=true;b.classList.remove('on');
+ try{const caps=usingNative?camTrack()?.getCapabilities?.():scanner?.getRunningTrackCapabilities?.();if(caps&&caps.torch)b.hidden=false}catch(e){}}
+$('#sTorch').onclick=async()=>{const b=$('#sTorch'),on=!b.classList.contains('on');
+ try{if(usingNative)await camTrack().applyConstraints({advanced:[{torch:on}]});else await scanner.applyVideoConstraints({advanced:[{torch:on}]});b.classList.toggle('on',on)}catch(e){sMsg('เปิดไฟฉายไม่ได้')}};
+async function openScan(target){scanTarget=target;lastCode='';newCode='';$('#sNew').hidden=true;$('#sTorch').hidden=true;$('#sRecv').hidden=target!=='recv';$('#sMsg').classList.toggle('big',target==='price');if(target==='recv')rcReset();
  sMsg(LIVE?'กำลังเปิดกล้อง…':scanTarget==='recv'||scanTarget==='price'?'กด “ถ่ายรูปบาร์โค้ด” หรือพิมพ์เลขบาร์โค้ด':'กด “ถ่ายรูปบาร์โค้ด” แล้วถ่ายให้เห็นแถบชัด ๆ');sdlg.showModal();
- try{await loadLib()}catch(e){sMsg('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');return}
- mkScanner();if(!LIVE)return;
- try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.6,w*.45))}),aspectRatio:1.333},onCode,()=>{});
+ if(!LIVE)return;
+ const g=++gen;
+ try{usingNative=await probeNative;if(g!==gen)return;
+  if(usingNative)await startNative(g);else await startFallback(g);
+  if(g!==gen)return;setupTorch();
   sMsg(target==='price'?'ส่องบาร์โค้ดเพื่อดูราคา (ไม่ใส่ลงรายการขาย)':target==='recv'?'ส่องบาร์โค้ดของที่รับเข้าทีละชิ้น':target==='form'?'ส่องบาร์โค้ดของสินค้า':'ส่องบาร์โค้ดทีละชิ้น ของจะเข้าตะกร้าเอง')}
- catch(e){sMsg('เปิดกล้องไม่ได้ (ต้องอนุญาตให้ใช้กล้อง) ใช้ปุ่ม “ถ่ายรูปบาร์โค้ด” แทนได้')}}
-async function closeScan(){try{if(scanner?.isScanning)await scanner.stop();scanner?.clear?.()}catch(e){}if(sdlg.open)sdlg.close()}
+ catch(e){if(g!==gen)return;sMsg(!usingNative&&!window.Html5Qrcode?'โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่':'เปิดกล้องไม่ได้ (ต้องอนุญาตให้ใช้กล้อง) ใช้ปุ่ม “ถ่ายรูปบาร์โค้ด” แทนได้')}}
+async function stopCam(){gen++;cancelAnimationFrame(raf);
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid=null;
+ try{if(scanner?.isScanning)await scanner.stop();scanner?.clear?.()}catch(e){}
+ $('#reader').replaceChildren();$('#sTorch').classList.remove('on')}
+async function closeScan(){if(sdlg.open)sdlg.close();await stopCam()}
 $('#scanSell').onclick=()=>openScan('sell');
 $('#scanForm').onclick=()=>openScan('form');
 $('#sClose').onclick=closeScan;
 sdlg.addEventListener('cancel',e=>{e.preventDefault();closeScan()});
 $('#sPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;sMsg('กำลังอ่าน…');
- try{await loadLib();mkScanner();if(scanner.isScanning)await scanner.stop();const r=await scanner.scanFile(f,false);lastCode='';onCode(r)}
+ try{await stopCam();await loadLib();mkScanner();const r=await scanner.scanFile(f,false);lastCode='';onCode(r,true)}
  catch(err){sMsg('อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใกล้ ๆ ให้แถบชัดและไม่สะท้อนแสง')}};
 
 // ---------- receive stock by scanning ----------
@@ -3598,5 +3647,6 @@ setTimeout(seedImgs,900);
 $('#note').onclick=()=>{if(S['settings/meta']){delete S['settings/meta'];save()}note('')};
 }
 </script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script>
 </body>
 </html>
