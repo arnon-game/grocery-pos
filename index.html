@@ -350,6 +350,19 @@ body:not(.hascredit) [data-cr]{display:none!important}
 #cdList{display:grid;gap:8px;max-height:36vh;overflow:auto}
 .cdpay{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--soft)}
 .cdpay .row{display:flex;gap:8px}.cdpay input{flex:1;min-width:0}
+/* ผู้ใช้วัย 50+: ปุ่มและตัวหนังสือใหญ่ขึ้น */
+.btn.scan{background:var(--card);border-color:var(--line);color:var(--ink,inherit);font-weight:600}
+.btn.tb{font-size:15px;min-height:60px}
+#shopName{min-height:44px;min-width:44px;font-size:inherit}
+#syncChip{font-size:15px;min-height:44px}
+.clock{font-size:15px}
+.ln .n small,.p .stk,.tag,.bdg{font-size:15px}
+.bdg{min-width:24px;height:24px}
+.hint,.bill p,.cash label,.fg label,.f label,#rcLog,#note,#stCount,th,.kpi span,.cart h2 button{font-size:15px}
+@media(max-width:860px){.btn.tb span:not(.bdg){font-size:14px}}
+.more{margin:4px 0 10px;border:1.5px dashed var(--line);border-radius:14px;padding:4px 12px}
+.more summary{min-height:48px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer}
+.more .bar{margin:8px 0 12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -358,7 +371,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
  <div class="top"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1-5h14l1 5 M4 9h16v11H4z M9 20v-6h6v6"/></svg></span><h1><button id="shopName" title="ตั้งค่าร้าน">ร้านชำ</button></h1><span class="clock" id="clock"></span><button class="btn sm" id="syncChip" data-s="off">ซิงก์: ปิด</button><button class="btn sm" id="setB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg> ตั้งค่า</button></div>
  <nav>
   <button data-v="sell" aria-current="true">ขาย</button>
-  <button data-v="stock">สินค้า &amp; สต็อก<span class="badge" id="lowBadge" hidden></span></button>
+  <button data-v="stock">สินค้า<span class="badge" id="lowBadge" hidden></span></button>
   <button data-v="sum">สรุปยอด</button>
   <button data-v="credit" data-cr>เครดิต</button>
  </nav>
@@ -368,7 +381,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
  <section id="sell" class="view on">
   <div class="sbar">
    <input type="search" id="q" placeholder="ค้นหาสินค้า / สแกนบาร์โค้ด" autocomplete="off">
-   <button class="btn tb" id="holdB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg><span>พักบิล</span><span class="bdg" id="holdN" hidden></span></button>
+   <button class="btn tb" id="holdB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg><span>พักไว้ก่อน</span><span class="bdg" id="holdN" hidden></span></button>
    <button class="btn tb" id="histB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2"/></svg><span>ประวัติการขาย</span></button>
    <button class="btn tb" id="priceB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9z M16 8h.01"/></svg><span>ตรวจราคา</span></button>
    <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>สแกนบาร์โค้ด</span></button>
@@ -409,10 +422,11 @@ body:not(.hascredit) [data-cr]{display:none!important}
    <select id="sf" style="flex:0 1 180px"><option value="">ทั้งหมด</option><option value="low">ใกล้หมด / หมด</option></select>
    <button class="btn pri" id="addP">+ เพิ่มสินค้า</button>
   </div>
-  <div class="bar" style="justify-content:flex-end;margin-top:-4px"><span id="stCount"></span><button class="btn sm" id="bak">สำรองข้อมูล</button><button class="btn sm" id="res">กู้คืนจากไฟล์สำรอง</button><input type="file" id="resF" accept=".json,application/json" hidden>
-   <button class="btn pri" id="recvScan">สแกนรับของเข้า</button>
+  <span id="stCount"></span>
+  <button class="btn pri" id="recvScan">สแกนรับของเข้า</button>
+  <details class="more"><summary>เมนูเจ้าของร้าน (ใช้นานๆ ครั้ง)</summary><div class="bar" style="justify-content:flex-end"><button class="btn sm" id="bak">เก็บข้อมูลสำรอง</button><button class="btn sm" id="res">เอาข้อมูลสำรองกลับมา</button><input type="file" id="resF" accept=".json,application/json" hidden>
    <button class="btn" id="imp">นำเข้ารายการสินค้าเริ่มต้น</button>
-  </div>
+  </div></details>
   <table class="stack"><thead><tr><th>สินค้า</th><th class="num">ราคา</th><th class="num">คงเหลือ</th><th></th></tr></thead><tbody id="ptab"></tbody></table>
  </section>
 
@@ -2922,7 +2936,7 @@ function renderGrid(){
  if(pickMode)tb.innerHTML=`<div class="pbar"><span>แตะสินค้าเพื่อเพิ่มหรือเอาออกจากยอดนิยม (ตอนนี้ ${nfav} รายการ)</span><button class="btn pri sm" id="pickDone">เสร็จ</button></div>`;
  else if(cat===FAV)tb.innerHTML=`<div class="pbar"><span>${editFav?'โหมดแก้ไข: แตะ ✕ ที่การ์ดเพื่อนำออกจากยอดนิยม':'สินค้าที่ขายประจำของร้าน'}</span><span><button class="btn sm" id="pickOn">+ เลือกสินค้ายอดนิยม</button> <button class="btn sm${editFav?' pri':''}" id="favEdit">${editFav?'เสร็จ':'แก้ไข'}</button> <button class="btn sm" id="pickAuto">เติมจากยอดขายจริง</button></span></div>`;
  else tb.innerHTML=(!q&&!layout.cats.length&&!Object.keys(layout.prods).length)?'<p class="dhint">กดค้างที่สินค้าหรือหมวด แล้วลากเพื่อจัดเรียงตามที่ใช้บ่อย</p>':'';
- if(!Object.keys(P).length){$('#grid').innerHTML=`<p class="empty">ยังไม่มีสินค้า ไปที่แท็บ “สินค้า &amp; สต็อก” เพื่อเพิ่มสินค้าก่อน</p>`;return}
+ if(!Object.keys(P).length){$('#grid').innerHTML=`<p class="empty">ยังไม่มีสินค้า ไปที่แท็บ “สินค้า” เพื่อเพิ่มสินค้าก่อน</p>`;return}
  if(!ps.length){$('#grid').innerHTML=cat===FAV&&!q?`<p class="empty">ยังไม่มีสินค้ายอดนิยม กด “+ เลือกสินค้ายอดนิยม” แล้วแตะสินค้าที่ขายประจำ</p>`:`<p class="empty">ไม่พบสินค้า</p>`;return}
  $('#grid').innerHTML=ps.map(p=>{const n=cart[p.id]||0;const cls=tracked(p)&&p.stock<=0?'out':isLow(p)?'low':'';
   const dis=!pickMode&&cls==='out';
@@ -3641,7 +3655,7 @@ if(SY.enabled)startSync2();else chip();
 
 db=localDB;
 if(!ok)note('เบราว์เซอร์นี้ไม่ยอมให้บันทึกข้อมูล ลองเปิดด้วย Chrome หรือ Safari แบบปกติ (ไม่ใช่โหมดส่วนตัว)');
-else if(S['settings/meta']?.sample)note('มีสินค้าเริ่มต้น 166 รายการจากใบเสร็จแม็คโครใส่ไว้ให้ ราคาและต้นทุนเป็นค่าประมาณ ตรวจและแก้ในแท็บ “สินค้า & สต็อก” ก่อนใช้ (แตะแถบนี้เพื่อปิด)');
+else if(S['settings/meta']?.sample)note('มีสินค้าเริ่มต้น 166 รายการจากใบเสร็จแม็คโครใส่ไว้ให้ ราคาและต้นทุนเป็นค่าประมาณ ตรวจและแก้ในแท็บ “สินค้า” ก่อนใช้ (แตะแถบนี้เพื่อปิด)');
 db.collection('products').onSnapshot(s=>{
  P={};s.docs.forEach(x=>{const v=x.data();P[x.id]={...v,id:x.id,price:num(v.price),cost:num(v.cost),stock:num(v.stock),min:v.min==null?5:num(v.min),name:String(v.name||''),cat:String(v.cat||''),code:String(v.code||'')}});
  renderAll()});
