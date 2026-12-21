@@ -1,0 +1,49 @@
+{
+  "id": "./",
+  "name": "ระบบขายหน้าร้านชำ",
+  "short_name": "ร้านชำ",
+  "description": "ระบบขายหน้าร้าน (POS) สำหรับร้านชำ ใช้ได้แม้ไม่มีอินเทอร์เน็ต",
+  "lang": "th",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0D47A1",
+  "theme_color": "#0D47A1",
+  "categories": [
+    "business",
+    "shopping",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
