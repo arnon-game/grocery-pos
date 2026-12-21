@@ -383,7 +383,6 @@ body:not(.hascredit) [data-cr]{display:none!important}
    <input type="search" id="q" placeholder="ค้นหาสินค้า / สแกนบาร์โค้ด" autocomplete="off">
    <button class="btn tb" id="holdB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg><span>พักไว้ก่อน</span><span class="bdg" id="holdN" hidden></span></button>
    <button class="btn tb" id="histB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2"/></svg><span>ประวัติการขาย</span></button>
-   <button class="btn tb" id="priceB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9z M16 8h.01"/></svg><span>ตรวจราคา</span></button>
    <button class="btn scan" id="scanSell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>สแกนบาร์โค้ด</span></button>
   </div>
   <div class="rail" id="cats"></div>
@@ -2934,7 +2933,7 @@ function renderGrid(){
  if(cat!==FAV||pickMode)editFav=false;
  const tb=$('#ptb');
  if(pickMode)tb.innerHTML=`<div class="pbar"><span>แตะสินค้าเพื่อเพิ่มหรือเอาออกจากยอดนิยม (ตอนนี้ ${nfav} รายการ)</span><button class="btn pri sm" id="pickDone">เสร็จ</button></div>`;
- else if(cat===FAV)tb.innerHTML=`<div class="pbar"><span>${editFav?'โหมดแก้ไข: แตะ ✕ ที่การ์ดเพื่อนำออกจากยอดนิยม':'สินค้าที่ขายประจำของร้าน'}</span><span><button class="btn sm" id="pickOn">+ เลือกสินค้ายอดนิยม</button> <button class="btn sm${editFav?' pri':''}" id="favEdit">${editFav?'เสร็จ':'แก้ไข'}</button> <button class="btn sm" id="pickAuto">เติมจากยอดขายจริง</button></span></div>`;
+ else if(cat===FAV)tb.innerHTML=`<div class="pbar"><span>${editFav?'โหมดแก้ไข: แตะ ✕ ที่การ์ดเพื่อนำออกจากยอดนิยม':'สินค้าที่ขายประจำของร้าน'}</span><span><button class="btn sm" id="pickOn">+ เลือกสินค้ายอดนิยม</button> <button class="btn sm${editFav?' pri':''}" id="favEdit">${editFav?'เสร็จ':'แก้ไข'}</button></span></div>`;
  else tb.innerHTML=(!q&&!layout.cats.length&&!Object.keys(layout.prods).length)?'<p class="dhint">กดค้างที่สินค้าหรือหมวด แล้วลากเพื่อจัดเรียงตามที่ใช้บ่อย</p>':'';
  if(!Object.keys(P).length){$('#grid').innerHTML=`<p class="empty">ยังไม่มีสินค้า ไปที่แท็บ “สินค้า” เพื่อเพิ่มสินค้าก่อน</p>`;return}
  if(!ps.length){$('#grid').innerHTML=cat===FAV&&!q?`<p class="empty">ยังไม่มีสินค้ายอดนิยม กด “+ เลือกสินค้ายอดนิยม” แล้วแตะสินค้าที่ขายประจำ</p>`:`<p class="empty">ไม่พบสินค้า</p>`;return}
@@ -2950,7 +2949,7 @@ async function autoFav(){const ks=lastDays(30),tally={};
  if(!ids.length){toast('ยังไม่มีข้อมูลการขายให้เลือก');return}
  for(const id of ids)await setFav(id,true);toast(`เพิ่ม ${ids.length} รายการขายดีเข้ายอดนิยมแล้ว แก้ไขได้ภายหลัง`)}
 $('#ptb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='favEdit'){editFav=!editFav;renderGrid()}else if(b.id==='pickOn'){pickMode=true;renderGrid()}else if(b.id==='pickDone'){pickMode=false;renderGrid()}else if(b.id==='pickAuto')autoFav()};
+ if(b.id==='favEdit'){editFav=!editFav;renderGrid()}else if(b.id==='pickOn'){pickMode=true;renderGrid()}else if(b.id==='pickDone'){pickMode=false;renderGrid()}};
 $('#grid').onclick=e=>{const u=e.target.closest('[data-unfav]');if(u){e.stopPropagation();setFav(u.dataset.unfav,false);toast('นำออกจากยอดนิยมแล้ว (เพิ่มกลับได้ที่ + เลือกสินค้ายอดนิยม)');return}const b=e.target.closest('.p');if(!b)return;if(editFav)return;if(pickMode)setFav(b.dataset.id,!P[b.dataset.id]?.fav);else add(b.dataset.id,1)};
 $('#q').oninput=renderGrid;
 $('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;
@@ -3053,7 +3052,6 @@ $('#holdList').onclick=async e=>{const b=e.target.closest('button');if(!b)return
   renderCart();renderGrid();hodlg.close();await saveHolds();toast('เรียกบิลที่พักกลับมาแล้ว')}};
 
 // price check
-$('#priceB').onclick=()=>openScan('price');
 
 // ---------- stock ----------
 function renderStock(){
