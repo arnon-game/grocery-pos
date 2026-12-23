@@ -289,6 +289,11 @@ nav .badge{background:var(--redk)}
 .bill header span{display:flex;gap:6px;flex-wrap:wrap}
 .tag{background:var(--soft);color:var(--red)}
 .pimg{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.pn{display:flex;align-items:center;gap:10px}
+.th{flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);font-weight:700;font-size:20px;padding:0;cursor:default}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+button.th[data-z]{cursor:zoom-in}
+#zdlg{width:min(420px,92vw)}#zdlg img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;background:#fff}
 .imgrow{display:flex;gap:12px;align-items:center}
 .imgbox{width:76px;height:76px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--blue);overflow:hidden;flex:none}
 .imgbox img{width:100%;height:100%;object-fit:cover}
@@ -467,6 +472,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
  </section>
 </main>
 
+<dialog id="zdlg" onclick="this.close()"><img id="zimg" alt=""></dialog>
 <dialog id="dlg"><form id="pf" method="dialog">
  <h3 id="pfT">เพิ่มสินค้า</h3>
  <div class="f"><label>ชื่อสินค้า<input type="text" name="name" required maxlength="80"></label></div>
@@ -3071,12 +3077,12 @@ function renderStock(){
  $('#scats').innerHTML=`<button data-c="" aria-pressed="${scat===''}">ทั้งหมด<small>${all.length}</small></button>`+cn.map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===scat}">${esc(c)}<small>${cnt[c]}</small></button>`).join('')+(cnt['']?`<button data-c="NONE" aria-pressed="${scat==='NONE'}">ไม่มีหมวด<small>${cnt['']}</small></button>`:'');
  const ps0=all.filter(p=>(!scat||(scat==='NONE'?!p.cat:p.cat===scat))&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q))&&(!f||isLow(p))),ps=ps0.slice(0,400);
  const sc=$('#stCount');if(sc)sc.textContent=`สินค้าทั้งหมด ${all.length} รายการ`+(ps0.length!==all.length?` · แสดง ${ps0.length}`:'')+(ps0.length>400?' (แสดง 400 รายการแรก ค้นหาหรือเลือกหมวดเพื่อดูที่เหลือ)':'');
- $('#ptab').innerHTML=ps.length?ps.map(p=>`<tr class="${tracked(p)&&p.stock<=0?'out':isLow(p)?'low':''}"><td><b>${esc(p.name)}</b>${p.cat?`<span class="tag">${esc(p.cat)}</span>`:''}</td><td class="num">${fmt(p.price)}</td><td class="num">${!tracked(p)?'ไม่นับสต็อก':p.stock+(p.stock<=0?' (หมด)':isLow(p)?' (ใกล้หมด)':'')}</td><td class="num"><button class="btn sm" data-r="${esc(p.id)}">+ รับของ</button> <button class="btn sm" data-e="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">${Object.keys(P).length?'ไม่พบสินค้า':'ยังไม่มีสินค้า กด “+ เพิ่มสินค้า”'}</td></tr>`;
+ $('#ptab').innerHTML=ps.length?ps.map(p=>`<tr class="${tracked(p)&&p.stock<=0?'out':isLow(p)?'low':''}"><td><div class="pn">${okImg(p.img)?`<button type="button" class="th" data-z="${esc(p.id)}" aria-label="ดูรูปสินค้า"><img src="${p.img}" alt="" loading="lazy" decoding="async"></button>`:`<span class="th" aria-hidden="true">${esc([...(p.name||'?')][0]||'?')}</span>`}<span><b>${esc(p.name)}</b>${p.cat?`<span class="tag">${esc(p.cat)}</span>`:''}</span></div></td><td class="num">${fmt(p.price)}</td><td class="num">${!tracked(p)?'ไม่นับสต็อก':p.stock+(p.stock<=0?' (หมด)':isLow(p)?' (ใกล้หมด)':'')}</td><td class="num"><button class="btn sm" data-r="${esc(p.id)}">+ รับของ</button> <button class="btn sm" data-e="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">${Object.keys(P).length?'ไม่พบสินค้า':'ยังไม่มีสินค้า กด “+ เพิ่มสินค้า”'}</td></tr>`;
  const low=Object.values(P).filter(isLow).length;const b=$('#lowBadge');b.hidden=!low;b.textContent=low;
 }
 let scat='';$('#scats').onclick=e=>{const b=e.target.closest('button');if(!b)return;scat=b.dataset.c;renderStock()};
 $('#sq').oninput=renderStock;$('#sf').onchange=renderStock;
-$('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
+$('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){const p=P[b.dataset.z];if(p&&okImg(p.img)){$('#zimg').src=p.img;$('#zimg').alt=p.name;$('#zdlg').showModal()}return}if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
 const pf=$('#pf'),dlg=$('#dlg');
 const IMG_MAX=240,IMG_Q=.65,IMG_CAP=1.2e6;
 let pImg='';

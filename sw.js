@@ -1,6 +1,6 @@
 // Service worker ของระบบขายร้านชำ: เก็บหน้าแอป ไอคอน และไลบรารีสแกนบาร์โค้ดไว้ในเครื่อง ให้เปิดและขายได้แม้ไม่มีเน็ต
 // ถ้าแก้รายการ CORE หรือกติกาแคช ให้เปลี่ยนเลขเวอร์ชัน V เพื่อให้เครื่องที่ติดตั้งแล้วอัปเดตตาม
-const V='pos-v4';
+const V='pos-v5';
 const CORE=['./','./manifest.webmanifest','./html5-qrcode.min.js','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-192.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-48.png'];
 const WAIT_MS=3000; // เน็ตช้ากว่านี้ให้เปิดหน้าจากเครื่องก่อน (ร้านที่ไวไฟอ่อนจะไม่ต้องรอ)
 
