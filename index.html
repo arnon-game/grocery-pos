@@ -301,7 +301,7 @@ button.th[data-z]{cursor:zoom-in}
 @media(min-width:861px){
  #sell.on{display:grid;grid-template-columns:112px minmax(0,1fr) 390px;grid-template-areas:"bar bar bar" "rail main cart";gap:0 16px;align-items:start}
  .sbar{grid-area:bar}.rail{grid-area:rail}.smain{grid-area:main}.cart{grid-area:cart;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
- .rail{flex-direction:column;overflow:visible;position:sticky;top:12px;padding:0;margin:0}
+ .rail{flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;position:sticky;top:12px;max-height:calc(100vh - 24px);padding:0 4px 0 0;margin:0;scrollbar-width:thin}
  .rb{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:12px 4px;min-height:84px;font-size:14px;line-height:1.2}
  .rb svg{width:28px;height:28px}
 }
@@ -377,6 +377,11 @@ body:not(.hascredit) [data-cr]{display:none!important}
 .more{margin:4px 0 10px;border:1.5px dashed var(--line);border-radius:14px;padding:4px 12px}
 .more summary{min-height:48px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer}
 .more .bar{margin:8px 0 12px}
+#bulk{border:2px solid var(--blue);border-radius:14px;padding:12px;margin:0 0 12px;background:var(--card)}
+#bulk h4{margin:0 0 6px;font-size:17px}#bulk .fg{margin:8px 0}#bulk .sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#bulk .undo{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bk{width:28px;height:28px;flex:none;accent-color:var(--blue)}
+#bpv{max-height:50vh;overflow:auto;font-size:15px;margin:8px 0}#bpv table{width:100%}#bpv td,#bpv th{padding:4px 6px;text-align:start}#bpv .skip{color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -439,7 +444,22 @@ body:not(.hascredit) [data-cr]{display:none!important}
   <button class="btn pri" id="recvScan">สแกนรับของเข้า</button>
   <details class="more"><summary>เมนูเจ้าของร้าน (ใช้นานๆ ครั้ง)</summary><div class="bar" style="justify-content:flex-end"><button class="btn sm" id="bak">เก็บข้อมูลสำรอง</button><button class="btn sm" id="res">เอาข้อมูลสำรองกลับมา</button><input type="file" id="resF" accept=".json,application/json" hidden>
    <button class="btn" id="imp">นำเข้ารายการสินค้าเริ่มต้น</button>
+   <button class="btn" id="bkOn">เลือกหลายรายการ แก้พร้อมกัน</button>
   </div></details>
+  <div id="bulk" hidden>
+   <h4>โหมดเลือกหลายรายการ</h4>
+   <div class="sel"><label class="chk" style="margin:0"><input type="checkbox" id="bkAll"> เลือกทั้งหมดที่แสดงตามตัวกรอง</label><b id="bkN"></b></div>
+   <p class="hint" style="margin:0">ติ๊กสินค้าในรายการด้านล่าง แล้วกรอกเฉพาะช่องที่ต้องการเปลี่ยน ช่องที่เว้นว่างจะไม่ถูกแก้</p>
+   <div class="fg">
+    <label>ราคาทุนใหม่ (บาท)<input type="number" id="bkCost" min="0" step="0.01" inputmode="decimal"></label>
+    <label>ราคาขายใหม่ (บาท)<input type="number" id="bkPrice" min="0" step="0.25" inputmode="decimal"></label>
+    <label>หรือสูตร: ราคาขาย = ทุน + กี่ %<input type="number" id="bkPct" min="0" step="0.1" inputmode="decimal" placeholder="เช่น 20"></label>
+    <label>ย้ายไปหมวด<input type="text" id="bkCat" list="catList" maxlength="30" placeholder="เว้นว่าง = ไม่เปลี่ยน"></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="bkRound" checked> ปัดราคาตามสูตรขึ้นเป็นบาทเต็ม</label>
+   <div class="acts"><button type="button" class="btn" id="bkOff">ปิดโหมดนี้</button><button type="button" class="btn pri" id="bkPrev">ดูตัวอย่างก่อนบันทึก</button></div>
+   <div class="undo" id="bkUndo" hidden><span id="bkUndoT"></span><button type="button" class="btn sm" id="bkUndoB">ย้อนกลับ</button></div>
+  </div>
   <table class="stack"><thead><tr><th>สินค้า</th><th class="num">ราคา</th><th class="num">คงเหลือ</th><th></th></tr></thead><tbody id="ptab"></tbody></table>
  </section>
 
@@ -490,6 +510,11 @@ body:not(.hascredit) [data-cr]{display:none!important}
  <label class="chk"><input type="checkbox" name="trk"> นับสต็อกสินค้านี้ (ถ้าติ๊ก ของหมดแล้วจะกดขายไม่ได้)</label>
  <datalist id="catList"></datalist>
  <div class="acts"><button type="button" class="btn del" id="pDel" hidden>ลบสินค้า</button><button type="button" class="btn" id="pCancel">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
+</form></dialog>
+
+<dialog id="bdlg"><form method="dialog" id="bf">
+ <h3>ตรวจก่อนบันทึก</h3><p id="bSum" style="margin:0"></p><div id="bpv"></div>
+ <div class="acts"><button type="button" class="btn" id="bBack">กลับไปแก้</button><button class="btn pri" id="bOk">ยืนยันบันทึก</button></div>
 </form></dialog>
 
 <dialog id="rdlg"><form id="rf" method="dialog">
@@ -3069,18 +3094,21 @@ $('#holdList').onclick=async e=>{const b=e.target.closest('button');if(!b)return
 // price check
 
 // ---------- stock ----------
+function stockFiltered(all){const q=$('#sq').value.trim().toLowerCase(),f=$('#sf').value;
+ return (all||list()).filter(p=>(!scat||(scat==='NONE'?!p.cat:p.cat===scat))&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q))&&(!f||isLow(p)))}
 function renderStock(){
  const q=$('#sq').value.trim().toLowerCase(),f=$('#sf').value,all=list(),cnt={};
  for(const p of all)cnt[p.cat||'']=(cnt[p.cat||'']||0)+1;
  if(scat&&!(scat==='NONE'?cnt['']:scat in cnt))scat='';
  const cn=Object.keys(cnt).filter(Boolean).sort((x,y)=>x.localeCompare(y,'th'));
  $('#scats').innerHTML=`<button data-c="" aria-pressed="${scat===''}">ทั้งหมด<small>${all.length}</small></button>`+cn.map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===scat}">${esc(c)}<small>${cnt[c]}</small></button>`).join('')+(cnt['']?`<button data-c="NONE" aria-pressed="${scat==='NONE'}">ไม่มีหมวด<small>${cnt['']}</small></button>`:'');
- const ps0=all.filter(p=>(!scat||(scat==='NONE'?!p.cat:p.cat===scat))&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').includes(q))&&(!f||isLow(p))),ps=ps0.slice(0,400);
+ const ps0=stockFiltered(all),ps=ps0.slice(0,400);
+ if(bulkOn)bulkInfo();
  const sc=$('#stCount');if(sc)sc.textContent=`สินค้าทั้งหมด ${all.length} รายการ`+(ps0.length!==all.length?` · แสดง ${ps0.length}`:'')+(ps0.length>400?' (แสดง 400 รายการแรก ค้นหาหรือเลือกหมวดเพื่อดูที่เหลือ)':'');
- $('#ptab').innerHTML=ps.length?ps.map(p=>`<tr class="${tracked(p)&&p.stock<=0?'out':isLow(p)?'low':''}"><td><div class="pn">${okImg(p.img)?`<button type="button" class="th" data-z="${esc(p.id)}" aria-label="ดูรูปสินค้า"><img src="${p.img}" alt="" loading="lazy" decoding="async"></button>`:`<span class="th" aria-hidden="true">${esc([...(p.name||'?')][0]||'?')}</span>`}<span><b>${esc(p.name)}</b>${p.cat?`<span class="tag">${esc(p.cat)}</span>`:''}</span></div></td><td class="num">${fmt(p.price)}</td><td class="num">${!tracked(p)?'ไม่นับสต็อก':p.stock+(p.stock<=0?' (หมด)':isLow(p)?' (ใกล้หมด)':'')}</td><td class="num"><button class="btn sm" data-r="${esc(p.id)}">+ รับของ</button> <button class="btn sm" data-e="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">${Object.keys(P).length?'ไม่พบสินค้า':'ยังไม่มีสินค้า กด “+ เพิ่มสินค้า”'}</td></tr>`;
+ $('#ptab').innerHTML=ps.length?ps.map(p=>`<tr class="${tracked(p)&&p.stock<=0?'out':isLow(p)?'low':''}"><td><div class="pn">${bulkOn?`<input type="checkbox" class="bk" data-k="${esc(p.id)}" aria-label="เลือก ${esc(p.name)}"${bsel.has(p.id)?' checked':''}>`:''}${okImg(p.img)?`<button type="button" class="th" data-z="${esc(p.id)}" aria-label="ดูรูปสินค้า"><img src="${p.img}" alt="" loading="lazy" decoding="async"></button>`:`<span class="th" aria-hidden="true">${esc([...(p.name||'?')][0]||'?')}</span>`}<span><b>${esc(p.name)}</b>${p.cat?`<span class="tag">${esc(p.cat)}</span>`:''}</span></div></td><td class="num">${fmt(p.price)}</td><td class="num">${!tracked(p)?'ไม่นับสต็อก':p.stock+(p.stock<=0?' (หมด)':isLow(p)?' (ใกล้หมด)':'')}</td><td class="num"><button class="btn sm" data-r="${esc(p.id)}">+ รับของ</button> <button class="btn sm" data-e="${esc(p.id)}">แก้ไข</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">${Object.keys(P).length?'ไม่พบสินค้า':'ยังไม่มีสินค้า กด “+ เพิ่มสินค้า”'}</td></tr>`;
  const low=Object.values(P).filter(isLow).length;const b=$('#lowBadge');b.hidden=!low;b.textContent=low;
 }
-let scat='';$('#scats').onclick=e=>{const b=e.target.closest('button');if(!b)return;scat=b.dataset.c;renderStock()};
+let scat='',bulkOn=false,bsel=new Set(),bplan=null,bundo=null;$('#scats').onclick=e=>{const b=e.target.closest('button');if(!b)return;scat=b.dataset.c;renderStock()};
 $('#sq').oninput=renderStock;$('#sf').onchange=renderStock;
 $('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){const p=P[b.dataset.z];if(p&&okImg(p.img)){$('#zimg').src=p.img;$('#zimg').alt=p.name;$('#zdlg').showModal()}return}if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
 const pf=$('#pf'),dlg=$('#dlg');
@@ -3118,6 +3146,48 @@ function openR(id){recvId=id;$('#rName').textContent=P[id].name;$('#rNow').textC
 $('#rCancel').onclick=()=>rdlg.close();
 rf.onsubmit=async e=>{e.preventDefault();const n=Math.round(num(rf.elements.n.value));if(n<=0)return;rdlg.close();const s=P[recvId].stock+n;
  try{if(db)await db.doc('products/'+recvId).update({stock:s,trk:true});else{P[recvId].stock=s;P[recvId].trk=true;renderAll()}toast(`รับเข้า ${n} · คงเหลือ ${s}`)}catch(err){toast('บันทึกไม่สำเร็จ')}};
+
+// ---------- bulk edit ----------
+function bulkInfo(){const fl=stockFiltered(),n=fl.filter(p=>bsel.has(p.id)).length;
+ $('#bkN').textContent=`เลือกแล้ว ${bsel.size} รายการ`;const a=$('#bkAll');a.checked=fl.length>0&&n===fl.length;a.indeterminate=n>0&&n<fl.length}
+function bulkSet(on){bulkOn=on;bsel.clear();$('#bulk').hidden=!on;if(!on){bundo=null;$('#bkUndo').hidden=true}
+ if(on){document.querySelector('#stock .more').open=false}renderStock()}
+$('#bkOn').onclick=()=>bulkSet(true);$('#bkOff').onclick=()=>bulkSet(false);
+$('#bkAll').onchange=e=>{for(const p of stockFiltered()){e.target.checked?bsel.add(p.id):bsel.delete(p.id)}renderStock()};
+$('#ptab').addEventListener('change',e=>{const c=e.target.closest('.bk');if(!c)return;c.checked?bsel.add(c.dataset.k):bsel.delete(c.dataset.k);bulkInfo()});
+function bulkPlan(){const cost=$('#bkCost').value.trim(),price=$('#bkPrice').value.trim(),pct=$('#bkPct').value.trim(),cat=$('#bkCat').value.trim();
+ if(!bsel.size){toast('ยังไม่ได้เลือกสินค้า');return null}
+ if(!cost&&!price&&!pct&&!cat){toast('กรอกอย่างน้อย 1 ช่องที่ต้องการเปลี่ยน');return null}
+ if(price&&pct){toast('เลือกอย่างใดอย่างหนึ่ง: ราคาขายใหม่ หรือ สูตร %');return null}
+ if((cost&&num(cost)<0)||(price&&num(price)<0)||(pct&&num(pct)<0)){toast('ตัวเลขต้องไม่ติดลบ');return null}
+ const rows=[];let skip=0;
+ for(const id of bsel){const p=P[id];if(!p)continue;const ch={};
+  if(cost)ch.cost=num(cost);
+  if(price)ch.price=num(price);
+  if(pct){const c=cost?num(cost):p.cost;if(c>0){let v=c*(1+num(pct)/100);v=$('#bkRound').checked?Math.ceil(v-1e-9):Math.round(v*100)/100;ch.price=v}else skip++}
+  if(cat&&cat!==p.cat)ch.cat=cat;
+  for(const k of Object.keys(ch))if(ch[k]===p[k])delete ch[k];
+  if(Object.keys(ch).length)rows.push({id,ch});}
+ return{rows,skip,total:bsel.size}}
+$('#bkPrev').onclick=()=>{const pl=bulkPlan();if(!pl)return;
+ if(!pl.rows.length){toast(pl.skip?`ไม่มีรายการที่ถูกแก้ (${pl.skip} รายการไม่มีราคาทุนให้คำนวณสูตร)`:'ค่าที่กรอกตรงกับของเดิมทั้งหมด ไม่มีอะไรต้องแก้');return}
+ bplan=pl;const f=n=>fmt(n);
+ $('#bSum').textContent=`จะแก้ ${pl.rows.length} จาก ${pl.total} รายการที่เลือก`+(pl.skip?` · ข้าม ${pl.skip} รายการที่ไม่มีราคาทุนสำหรับสูตร`:'');
+ $('#bpv').innerHTML='<table><thead><tr><th>สินค้า</th><th>ทุน</th><th>ขาย</th><th>หมวด</th></tr></thead><tbody>'+pl.rows.map(({id,ch})=>{const p=P[id],c=(k,fm)=>k in ch?`${fm?fm(p[k]):p[k]||'-'} → <b>${fm?fm(ch[k]):ch[k]}</b>`:'<span class="skip">-</span>';return`<tr><td>${esc(p.name)}</td><td>${c('cost',f)}</td><td>${c('price',f)}</td><td>${c('cat')}</td></tr>`}).join('')+'</tbody></table>';
+ $('#bdlg').showModal()};
+$('#bBack').onclick=()=>$('#bdlg').close();
+$('#bf').onsubmit=async e=>{e.preventDefault();const pl=bplan;if(!pl)return;$('#bdlg').close();bplan=null;
+ const prev=[],now=Date.now();let done=0;
+ try{for(const {id,ch} of pl.rows){const p=P[id];if(!p)continue;const old={};for(const k of Object.keys(ch))old[k]=p[k];
+   if(db)await db.doc('products/'+id).update({...ch,t:now});else{Object.assign(p,ch)}
+   prev.push({id,old});done++}
+  if(!db)renderAll();
+  bundo=prev;bsel.clear();for(const i of ['bkCost','bkPrice','bkPct','bkCat'])$('#'+i).value='';
+  $('#bkUndoT').textContent=`แก้แล้ว ${done} รายการ`;$('#bkUndo').hidden=false;toast(`บันทึกแล้ว ${done} รายการ`);renderStock()}
+ catch(err){console.error(err);bundo=prev;$('#bkUndoT').textContent=`บันทึกได้ ${done} จาก ${pl.rows.length} รายการ แล้วเกิดข้อผิดพลาด`;$('#bkUndo').hidden=false;toast('บันทึกไม่ครบ ตรวจรายการแล้วลองใหม่')}};
+$('#bkUndoB').onclick=async()=>{if(!bundo)return;const prev=bundo,now=Date.now();bundo=null;$('#bkUndo').hidden=true;
+ try{for(const {id,old} of prev){if(!P[id])continue;if(db)await db.doc('products/'+id).update({...old,t:now});else Object.assign(P[id],old)}
+  if(!db)renderAll();toast(`ย้อนกลับแล้ว ${prev.length} รายการ`);renderStock()}catch(err){console.error(err);toast('ย้อนกลับไม่สำเร็จ')}};
 
 // ---------- summary ----------
 const lastDays=n=>[...Array(n)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1)+i);return dayKey(d)});
