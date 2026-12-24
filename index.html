@@ -300,8 +300,8 @@ button.th[data-z]{cursor:zoom-in}
 .imgbtn{display:flex;gap:6px;flex-wrap:wrap}
 @media(min-width:861px){
  #sell.on{display:grid;grid-template-columns:112px minmax(0,1fr) 390px;grid-template-areas:"bar bar bar" "rail main cart";gap:0 16px;align-items:start}
- .sbar{grid-area:bar}.rail{grid-area:rail}.smain{grid-area:main}.cart{grid-area:cart;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
- .rail{flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;position:sticky;top:12px;max-height:calc(100vh - 24px);padding:0 4px 0 0;margin:0;scrollbar-width:thin}
+ .sbar{grid-area:bar}.rail{grid-area:rail}.smain{grid-area:main}.cart{grid-area:cart;position:sticky;top:calc(var(--hh,0px) + 12px);max-height:calc(100vh - var(--hh,0px) - 24px);max-height:calc(100dvh - var(--hh,0px) - 24px);overflow-y:auto}
+ .rail{flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;position:sticky;top:calc(var(--hh,0px) + 12px);max-height:calc(100vh - var(--hh,0px) - 24px);max-height:calc(100dvh - var(--hh,0px) - 24px);padding:0 4px 12px 0;margin:0;scrollbar-width:thin}
  .rb{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:12px 4px;min-height:84px;font-size:14px;line-height:1.2}
  .rb svg{width:28px;height:28px}
 }
@@ -3147,6 +3147,8 @@ $('#rCancel').onclick=()=>rdlg.close();
 rf.onsubmit=async e=>{e.preventDefault();const n=Math.round(num(rf.elements.n.value));if(n<=0)return;rdlg.close();const s=P[recvId].stock+n;
  try{if(db)await db.doc('products/'+recvId).update({stock:s,trk:true});else{P[recvId].stock=s;P[recvId].trk=true;renderAll()}toast(`รับเข้า ${n} · คงเหลือ ${s}`)}catch(err){toast('บันทึกไม่สำเร็จ')}};
 
+// ความสูงหัวเว็บที่ตรึงอยู่ ให้แถบหมวด/ตะกร้าไม่ถูกบังและเลื่อนถึงรายการล่างสุด
+{const h=document.querySelector('header'),u=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');u();addEventListener('resize',u);if(window.ResizeObserver)new ResizeObserver(u).observe(h)}
 // ---------- bulk edit ----------
 function bulkInfo(){const fl=stockFiltered(),n=fl.filter(p=>bsel.has(p.id)).length;
  $('#bkN').textContent=`เลือกแล้ว ${bsel.size} รายการ`;const a=$('#bkAll');a.checked=fl.length>0&&n===fl.length;a.indeterminate=n>0&&n<fl.length}
