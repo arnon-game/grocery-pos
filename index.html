@@ -3110,25 +3110,57 @@ function renderStock(){
 }
 let scat='',bulkOn=false,bsel=new Set(),bplan=null,bundo=null;$('#scats').onclick=e=>{const b=e.target.closest('button');if(!b)return;scat=b.dataset.c;renderStock()};
 $('#sq').oninput=renderStock;$('#sf').onchange=renderStock;
-$('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){const p=P[b.dataset.z];if(p&&okImg(p.img)){$('#zimg').src=p.img;$('#zimg').alt=p.name;$('#zdlg').showModal()}return}if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
+$('#ptab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){const p=P[b.dataset.z];if(p)showFull(p.id);return}if(b.dataset.e)openP(b.dataset.e);if(b.dataset.r)openR(b.dataset.r)};
 const pf=$('#pf'),dlg=$('#dlg');
-const IMG_MAX=240,IMG_Q=.65,IMG_CAP=1.2e6;
-let pImg='';
+// รูปสินค้า: ในเครื่องเก็บแค่รูปย่อ (หลักพันไบต์) ส่วนรูปที่ย่อพอใช้แล้ว (~600px) เก็บบน Supabase Storage แล้วโหลดตอนต้องดูรูปใหญ่
+const TH_MAX=96,TH_Q=.6,TH_LEN=7500,FULL_MAX=640,FULL_Q=.72,FULL_BYTES=120e3,IMG_FILE_MAX=25e6,LEGACY_LEN=8000,FULL_KEEP=400;
+let pImg='',pFull=null;
 const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(s);
-async function shrink(file){const url=URL.createObjectURL(file);
- try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
-  const k=Math.min(1,IMG_MAX/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
-  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',IMG_Q)}
+const thumbPath=p=>String(p).replace(/\.jpg$/,'-t.jpg');
+// เก็บรูปเต็มที่โหลดแล้ว/รูปที่รอส่งขึ้นระบบใน IndexedDB (ไม่นับรวมพื้นที่ localStorage 5 MB)
+let _idb=null;const idbOpen=()=>_idb||(_idb=new Promise((ok,no)=>{try{const r=indexedDB.open('pos-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('full');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+const idbTx=async(mode,fn)=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction('full',mode);let res;const rq=fn(t.objectStore('full'));if(rq)rq.onsuccess=()=>res=rq.result;t.oncomplete=()=>ok(res);t.onerror=t.onabort=()=>no(t.error)})};
+const imgGet=id=>idbTx('readonly',s=>s.get(id)).catch(()=>null);
+let _puts=0;
+const imgPut=async(id,v)=>{try{await idbTx('readwrite',s=>s.put({...v,ts:Date.now()},id));if(++_puts%20===0)imgEvict()}catch(e){console.error(e)}};
+const imgDel=id=>idbTx('readwrite',s=>s.delete(id)).catch(()=>{});
+async function imgEvict(){try{const rows=[];await new Promise((ok,no)=>{idbOpen().then(d=>{const t=d.transaction('full','readonly'),c=t.objectStore('full').openCursor();c.onsuccess=()=>{const x=c.result;if(x){if(!x.value.pend)rows.push([x.key,x.value.ts||0]);x.continue()}};t.oncomplete=ok;t.onerror=()=>no(t.error)}).catch(no)});
+ rows.sort((a,b)=>a[1]-b[1]);for(const [k] of rows.slice(0,Math.max(0,rows.length-FULL_KEEP)))await imgDel(k)}catch(e){}}
+const loadImg=url=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
+const cnv=(im,max)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);return c};
+const toBlob=(c,q)=>new Promise(ok=>c.toBlob(ok,'image/jpeg',q));
+function mkThumb(im){let m=TH_MAX,q=TH_Q,d=cnv(im,m).toDataURL('image/jpeg',q);
+ while(d.length>TH_LEN&&q>.3){q-=.1;d=cnv(im,m).toDataURL('image/jpeg',q)}
+ while(d.length>TH_LEN&&m>40){m=Math.round(m*.8);d=cnv(im,m).toDataURL('image/jpeg',.4)}
+ return d}
+async function shrink(file){if(file.size>IMG_FILE_MAX)throw new Error('ไฟล์ใหญ่เกินไป');
+ const url=URL.createObjectURL(file);
+ try{const im=await loadImg(url),fc=cnv(im,FULL_MAX);let q=FULL_Q,full=await toBlob(fc,q);
+  while(full&&full.size>FULL_BYTES&&q>.4){q-=.08;full=await toBlob(fc,q)}
+  if(!full)throw new Error('แปลงรูปไม่ได้');
+  return{thumb:mkThumb(im),full}}
  finally{URL.revokeObjectURL(url)}}
+const thumbOfBlob=async b=>{const url=URL.createObjectURL(b);try{return mkThumb(await loadImg(url))}finally{URL.revokeObjectURL(url)}};
+const blobToData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
 const imgBytes=ex=>Object.values(P).reduce((s,p)=>s+(p.id===ex?0:(okImg(p.img)?p.img.length:0)),0);
-const imgRoom=(len,ex)=>!storageInfo||(imgBytes(ex)+len<=IMG_CAP&&storageInfo().used+len<=4.6e6);
+const imgRoom=len=>!storageInfo||storageInfo().used+len<=4.6e6;
+// รูปเต็ม: ใช้ที่เก็บไว้ในเครื่องก่อน ไม่มีก็โหลดจาก Supabase แล้วเก็บไว้ ถ้าไม่ได้ให้ใช้รูปย่อแทน
+let zUrl='';
+async function fullUrl(id){const path=typeof SY!=='undefined'&&SY.imgp?SY.imgp[id]:'',e=await imgGet(id);let blob=null;
+ if(e&&e.blob&&(e.pend||!path||e.path===path))blob=e.blob;
+ else if(path&&typeof SY!=='undefined'&&SY.auth&&navigator.onLine!==false){try{const r=await http('/storage/v1/object/authenticated/product-images/'+encodeURIComponent(path));if(r.ok){blob=await r.blob();imgPut(id,{blob,path,pend:0})}}catch(x){}}
+ if(!blob)return'';if(zUrl)URL.revokeObjectURL(zUrl);return zUrl=URL.createObjectURL(blob)}
+async function showFull(id){const p=P[id];if(!p||!okImg(p.img))return;const z=$('#zimg');z.src=p.img;z.alt=p.name;$('#zdlg').showModal();
+ const u=await fullUrl(id);if(u&&$('#zdlg').open&&z.alt===p.name)z.src=u}
+$('#zdlg').addEventListener('close',()=>{if(zUrl){URL.revokeObjectURL(zUrl);zUrl=''}});
 function showPImg(){$('#pImgBox').innerHTML=okImg(pImg)?`<img src="${pImg}" alt="">`:svg(catIc(pf.elements.cat.value),30);$('#pImgDel').hidden=!okImg(pImg);
- $('#pImgHint').textContent='รูปจะถูกย่อให้เล็กอัตโนมัติ'+(storageInfo?` · รูปทั้งหมดใช้ ${Math.round((imgBytes(editId)+pImg.length)/1000)} KB จากที่กำหนดไว้ ${IMG_CAP/1000} KB`:'')}
-async function pickImg(f){if(!f)return;try{const d=await shrink(f);if(!imgRoom(d.length,editId)){toast('พื้นที่เก็บรูปเต็มแล้ว ลบรูปสินค้าที่ไม่ใช้ก่อน');return}pImg=d;showPImg()}catch(e){console.error(e);toast('อ่านรูปไม่ได้ ลองรูปอื่น')}}
+ $('#pImgHint').textContent='รูปจะถูกย่อให้เล็กอัตโนมัติ · รูปเต็มเก็บบนระบบกลาง ในเครื่องเก็บแค่รูปย่อ'+(typeof SY!=='undefined'&&!SY.enabled?' (ยังไม่ได้เชื่อมระบบกลาง รูปจะส่งขึ้นเมื่อเชื่อมแล้ว)':'')}
+async function pickImg(f){if(!f)return;try{const r=await shrink(f);if(!imgRoom(r.thumb.length)){toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม ควรสำรองข้อมูลแล้วย่อบิลเก่าก่อน');return}pImg=r.thumb;pFull=r.full;showPImg()}catch(e){console.error(e);toast(e&&e.message==='ไฟล์ใหญ่เกินไป'?'ไฟล์รูปใหญ่เกิน 25 MB':'อ่านรูปไม่ได้ ลองรูปอื่น')}}
 for(const id of ['pImgCam','pImgFile'])$('#'+id).onchange=e=>{const f=e.target.files[0];e.target.value='';pickImg(f)};
-$('#pImgDel').onclick=()=>{pImg='';showPImg()};
+$('#pImgDel').onclick=()=>{pImg='';pFull=null;showPImg()};
 function openP(id){editId=id||null;const p=id?P[id]:{name:'',price:'',cost:'',stock:0,min:5,cat:cat&&cat!==FAV?cat:'',code:''};
- $('#pfT').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';for(const k of['name','price','cost','stock','min','cat','code'])pf.elements[k].value=p[k]??'';pf.elements.trk.checked=id?tracked(p):false;pf.elements.fav.checked=!!p.fav;pImg=okImg(p.img)?p.img:'';showPImg();
+ $('#pfT').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';for(const k of['name','price','cost','stock','min','cat','code'])pf.elements[k].value=p[k]??'';pf.elements.trk.checked=id?tracked(p):false;pf.elements.fav.checked=!!p.fav;pImg=okImg(p.img)?p.img:'';pFull=null;showPImg();
  const d=$('#pDel');d.hidden=!id;d.textContent='ลบสินค้า';d.dataset.sure='';dlg.showModal()}
 $('#addP').onclick=()=>openP();pf.elements.stock.oninput=()=>{if(!editId&&num(pf.elements.stock.value)>0)pf.elements.trk.checked=true};$('#pCancel').onclick=()=>dlg.close();
 pf.onsubmit=async e=>{e.preventDefault();const f=pf.elements;
@@ -3136,7 +3168,9 @@ pf.onsubmit=async e=>{e.preventDefault();const f=pf.elements;
  if(!p.name)return;
  if(p.code){const dup=Object.values(P).find(x=>x.code===p.code&&x.id!==editId);if(dup){toast('บาร์โค้ดนี้ใช้กับ '+dup.name+' แล้ว');return}}
  dlg.close();
- try{if(db){const ref=editId?db.doc('products/'+editId):db.collection('products').doc();await ref.set({...p,t:Date.now()})}
+ try{if(db){const ref=editId?db.doc('products/'+editId):db.collection('products').doc();
+  if(p.img){if(pFull)await imgPut(ref.id,{blob:pFull,pend:1})}else if(editId)imgDel(editId);
+  await ref.set({...p,t:Date.now()})}
   else{const id=editId||'p'+Date.now();P[id]={...p,id};renderAll()}
   toast('บันทึกสินค้าแล้ว')}catch(err){toast('บันทึกไม่สำเร็จ');console.error(err)}};
 $('#pDel').onclick=async()=>{const d=$('#pDel');if(!d.dataset.sure){d.dataset.sure='1';d.textContent='กดอีกครั้งเพื่อยืนยันลบ';return}
@@ -3241,7 +3275,7 @@ async function exportCsv(){const ks=rangeKeys();if(ks.length>400){toast('เล�
 $('#csvB').onclick=exportCsv;
 function renderStor(){const el=$('#stor');if(!storageInfo){el.hidden=true;return}const si=storageInfo();el.hidden=false;
  const days=si.lastBackup?Math.floor((Date.now()-si.lastBackup)/864e5):null;
- el.innerHTML=`<b>ที่เก็บข้อมูลบนเครื่องนี้</b><p>ใช้พื้นที่ไปประมาณ ${si.pct}% · รูปสินค้า ${Math.round(imgBytes()/1000)} KB จาก ${IMG_CAP/1000} KB · สำรองข้อมูลล่าสุด: ${si.lastBackup?(days===0?'วันนี้':days+' วันที่แล้ว'):'ยังไม่เคย'}${days===null||days>7?' <span class="warnt">แนะนำให้สำรองข้อมูลตอนนี้ (แท็บ สินค้า &amp; สต็อก ปุ่ม สำรองข้อมูล)</span>':''}</p>`+
+ el.innerHTML=`<b>ที่เก็บข้อมูลบนเครื่องนี้</b><p>ใช้พื้นที่ไปประมาณ ${si.pct}% · รูปย่อสินค้า ${Math.round(imgBytes()/1000)} KB (รูปเต็มเก็บบนระบบกลาง) · สำรองข้อมูลล่าสุด: ${si.lastBackup?(days===0?'วันนี้':days+' วันที่แล้ว'):'ยังไม่เคย'}${days===null||days>7?' <span class="warnt">แนะนำให้สำรองข้อมูลตอนนี้ (แท็บ สินค้า &amp; สต็อก ปุ่ม สำรองข้อมูล)</span>':''}</p>`+
   (si.old?`<p>มีบิลเก่ากว่า 120 วัน ${si.old} บิล ถ้าพื้นที่ใกล้เต็ม กดย่อได้ (เก็บยอดรวมรายวันและสินค้าขายดีไว้ แต่รายละเอียดแต่ละบิลจะหายไป) <b>ควรสำรองข้อมูลและส่งออก CSV ก่อน</b></p><button class="btn sm" id="cmpB">ย่อบิลเก่า</button>`:'')}
 $('#stor').onclick=e=>{const b=e.target.closest('#cmpB');if(!b||!compactOld)return;
  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อยืนยัน (ย้อนกลับไม่ได้)';return}
@@ -3502,7 +3536,7 @@ $('#rcOk').onclick=async()=>{const p=rc.cur,n=Math.round(num($('#rcQty').value))
 const rcSkip=()=>{rc.cur=null;rc.code='';$('#rcFound').hidden=true;$('#rcMiss').hidden=true;lastCode='';sMsg('สแกนชิ้นต่อไปได้เลย')};
 $('#rcPhoto').onclick=()=>{if(rc.cur)$('#rcPhotoF').click()};
 $('#rcPhotoF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!rc.cur)return;const id=rc.cur.id,nm=rc.cur.name;
- try{const d=await shrink(f);if(!imgRoom(d.length,id)){toast('พื้นที่เก็บรูปเต็มแล้ว');return}await lsUpd(id,{img:d,t:Date.now()});toast('บันทึกรูปแล้ว');rcLog('ถ่ายรูป '+nm)}catch(err){console.error(err);toast('บันทึกรูปไม่สำเร็จ')}};
+ try{const r=await shrink(f);if(!imgRoom(r.thumb.length)){toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม');return}await imgPut(id,{blob:r.full,pend:1});await lsUpd(id,{img:r.thumb,t:Date.now()});toast('บันทึกรูปแล้ว');rcLog('ถ่ายรูป '+nm)}catch(err){console.error(err);toast('บันทึกรูปไม่สำเร็จ')}};
 $('#rcSkip').onclick=rcSkip;$('#rcSkip2').onclick=rcSkip;
 $('#rcNew').onclick=async()=>{const c=rc.code;await closeScan();openP();pf.elements.code.value=c};
 $('#rcUndo').onclick=async()=>{const h=rc.hist.pop();if(!h)return;$('#rcUndo').disabled=!rc.hist.length;
@@ -3633,11 +3667,15 @@ function onWrite(p,prev,cur){if(!SY.enabled)return;let m;
  if(m=p.match(/^settings\/(shop|holds|layout)$/)){if(!cur)return;const i=SY.q.findIndex(o=>o.k==='up'&&o.t==='settings'&&o.key===m[1]&&!inflight.includes(o));if(i<0)enq({k:'up',t:'settings',key:m[1]})}}
 function kick(){clearTimeout(kickT);kickT=setTimeout(syTick,500)}
 
-async function uploadImg(op){const d=S['products/'+op.row.id]?.img;if(!okImg2(d)){delete op.row._img;return}
- const blob=await(await fetch(d)).blob(),path=`${op.row.id}-${Date.now().toString(36)}.jpg`;
- const r=await http('/storage/v1/object/product-images/'+encodeURIComponent(path),{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+async function uploadImg(op){const id=op.row.id,d=S['products/'+id]?.img;if(!okImg2(d)){delete op.row._img;return}
+ const e=await imgGet(id),blob=e&&e.pend&&e.blob?e.blob:await(await fetch(d)).blob(),base=`${id}-${Date.now().toString(36)}`,path=base+'.jpg';
+ const up=(p,b)=>http('/storage/v1/object/product-images/'+encodeURIComponent(p),{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:b});
+ const r=await up(path,blob);
  if(!r.ok){if(r.status>=500||r.status===429||r.status===408)throw new Error('upload '+r.status);SY.dead++;delete op.row._img;return}
- op.row.img_path=path;SY.imgp[op.row.id]=path;delete op.row._img;saveSY()}
+ try{await up(thumbPath(path),await(await fetch(d)).blob())}catch(x){if(x&&x.code)throw x}
+ const old=SY.imgp[id];op.row.img_path=path;SY.imgp[id]=path;delete op.row._img;saveSY();
+ await imgPut(id,{blob,path,pend:0});
+ if(old&&old!==path)http('/storage/v1/object/product-images',{method:'DELETE',json:{prefixes:[old,thumbPath(old)]}}).catch(()=>{})}
 const strip=r=>{const o={...r};delete o._img;return o};
 const plain=o=>o.k==='up'&&o.t==='products'&&!o.row._img&&o.row.img_path===undefined;
 function saleRow(o){const d=S[`days/${o.day}/sales/${o.id}`];return d?{id:o.id,day:o.day,t:Math.round(d.t),no:d.no==null?null:d.no,data:d}:null}
@@ -3686,13 +3724,26 @@ async function pull(){
  const d0=dayKey(new Date(Date.now()-3*864e5)),ids=await getJ(`/rest/v1/sales?select=id&day=gte.${d0}&limit=1000`);
  if(ids.length<1000){const rem=new Set(ids.map(x=>x.id));for(const k of Object.keys(S)){const m=k.match(SALE_RE);if(m&&m[1]>=d0&&isUuid(m[2])&&!rem.has(m[2])&&!pendIns.has(m[2])){delete S[k];ch=true}}}
  // product photos
- for(const [id,path] of imgWait.splice(0,10)){try{const r=await http('/storage/v1/object/authenticated/product-images/'+encodeURIComponent(path));if(!r.ok)continue;const b=await r.blob();
-  const d=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});if(S['products/'+id]&&okImg2(d)){S['products/'+id].img=d;SY.imgp[id]=path;ch=true}}catch(e){if(e&&e.code)throw e}}
+ for(const [id,path] of imgWait.splice(0,10)){try{let d='';const t=await http('/storage/v1/object/authenticated/product-images/'+encodeURIComponent(thumbPath(path)));
+  if(t.ok)d=await blobToData(await t.blob());
+  else{const r=await http('/storage/v1/object/authenticated/product-images/'+encodeURIComponent(path));if(!r.ok)continue;const b=await r.blob();await imgPut(id,{blob:b,path,pend:0});d=await thumbOfBlob(b)}
+  if(S['products/'+id]&&okImg2(d)){S['products/'+id].img=d;SY.imgp[id]=path;ch=true}}catch(e){if(e&&e.code)throw e}}
  pulledOnce=true;saveSY();if(ch)emit();try{seedImgs()}catch(e){}}
 
+// ย้ายรูปเดิมที่เก็บเป็นรูปใหญ่ในเครื่อง: ส่งขึ้น Supabase ให้ครบและตรวจว่าขึ้นไปแล้วจริง จึงย่อเหลือรูปย่อ (ไม่ลบจนกว่าจะยืนยันได้)
+async function migrateImgs(){let ch=false,n=0;SY.imgTry=SY.imgTry||{};
+ const queued=new Set(SY.q.filter(o=>o.t==='products'&&o.row).map(o=>o.row.id));
+ for(const k of Object.keys(S)){if(n>=15)break;if(!k.startsWith('products/'))continue;const id=k.slice(9),p=S[k];
+  if(!okImg2(p.img)||p.img.length<=LEGACY_LEN||queued.has(id))continue;
+  const path=SY.imgp[id],mine=await(await fetch(p.img)).blob();let good=false;
+  if(path){const r=await http('/storage/v1/object/authenticated/product-images/'+encodeURIComponent(path));if(r.ok){const rb=await r.blob();good=rb.size===mine.size}}
+  if(!good){if((SY.imgTry[id]||0)>=3)continue;SY.imgTry[id]=(SY.imgTry[id]||0)+1;delete SY.imgp[id];SY.q.push({k:'up',t:'products',row:{...prodRow(id,p),_img:1}});ch=true;n++;continue}
+  await imgPut(id,{blob:mine,path,pend:0});
+  S[k]={...p,img:await thumbOfBlob(mine)};delete SY.imgTry[id];ch=true;n++}
+ if(ch){saveSY();emit();chip();kick()}}
 async function syTick(){if(!SY.enabled||!SY.auth){syState=SY.enabled?'login':'off';chip();return}
  if(syBusy)return;
- try{await flush();if(!SY.q.length){await pull()}syState=SY.q.length?'wait':'ok'}
+ try{await flush();if(!SY.q.length){await pull();if(!SY.q.length)await migrateImgs()}syState=SY.q.length?'wait':'ok'}
  catch(e){syState=e&&e.code==='noauth'?'login':(navigator.onLine===false||e instanceof TypeError)?'offline':'err';if(syState==='err')console.error(e)}
  chip()}
 function chip(){const b=document.getElementById('syncChip');if(!b)return;const n=SY.q.length;
