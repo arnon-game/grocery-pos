@@ -573,7 +573,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
   <div class="row"><input type="number" id="cdAmt" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงินที่ลูกค้าจ่าย"><button class="btn" id="cdAll" type="button">ทั้งหมด</button></div>
   <button class="btn pri" id="cdPay" type="button">บันทึกรับชำระ</button>
  </div>
- <button class="btn" id="cdStm" type="button" hidden>📋 ดูรายการค้างชำระทั้งหมด (แคปส่งลูกค้า)</button>
+ <button class="btn" id="cdStm" type="button" hidden>รวม</button>
  <h4 style="margin:4px 0">ประวัติ</h4>
  <div id="cdList"></div>
  <div class="acts"><button class="btn" id="cdRen" type="button">แก้ชื่อ</button><button class="btn" id="cdDel" type="button">ลบลูกค้า</button><button class="btn pri" id="cdClose" type="button">ปิด</button></div>
@@ -582,7 +582,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
 <dialog id="stdlg"><div class="sc">
  <div class="stm" id="stmBox"></div>
  <p class="hint" style="text-align:center">แคปหน้าจอส่วนด้านบนส่งให้ลูกค้าได้เลย</p>
- <div class="acts"><button class="btn pri" id="sClose" type="button">ปิด</button></div>
+ <div class="acts"><button class="btn pri" id="stClose" type="button">ปิด</button></div>
 </div></dialog>
 
 <dialog id="ndlg"><form id="nf" method="dialog">
@@ -3411,7 +3411,7 @@ function renderStm(){const e=ledger()[cdId];if(!e||e.bal<=0.004){if(stdlg.open)s
    +(s.items||[]).map(i=>`<div class="ln"><span>${esc(i.name)} × ${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')
    +(s.disc>0?`<div class="ln nt"><span>ส่วนลด</span><span>-${fmt(s.disc)}</span></div>`:'')+`</div>`).join('')
   +`<div class="tt"><span>ยอดค้างชำระรวม</span><span>${fmt(e.bal)}</span></div>`}
-$('#cdStm').onclick=()=>{renderStm();stdlg.showModal()};$('#sClose').onclick=()=>stdlg.close();
+$('#cdStm').onclick=()=>{renderStm();stdlg.showModal()};$('#stClose').onclick=()=>stdlg.close();
 $('#cdAll').onclick=()=>{const e=ledger()[cdId];if(e&&e.bal>0)$('#cdAmt').value=e.bal};
 $('#cdPay').onclick=async()=>{const e=ledger()[cdId];if(!e||busy)return;const amt=r2(num($('#cdAmt').value));
  if(!(amt>0)){toast('ใส่จำนวนเงินที่รับชำระ');return}
