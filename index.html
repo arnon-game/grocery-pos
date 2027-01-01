@@ -361,6 +361,7 @@ body:not(.hascredit) [data-cr]{display:none!important}
 #cdBal{font-size:34px;font-weight:700;line-height:1.1}
 #cdBal.owe{color:#c62828}#cdBal.ok{color:#2e7d32}
 #cdlg,#ndlg,#stdlg{width:min(560px,96vw)}
+.cdtop{display:flex;justify-content:space-between;align-items:center;gap:10px}.cdtop #cdStm:not([hidden]){display:inline-flex}
 #stdlg .sc{padding:20px;display:grid;gap:10px}
 .stm{background:#fff;color:#111;border:1.5px solid var(--line);border-radius:14px;padding:16px}
 .stm h3{margin:0;font-size:20px;text-align:center}.stm .sub{text-align:center;color:#555;font-size:15px;margin:2px 0 10px}
@@ -567,13 +568,12 @@ body:not(.hascredit) [data-cr]{display:none!important}
 
 <dialog id="cdlg"><div class="sc">
  <h3 id="cdName"></h3>
- <div><span class="hint" id="cdLbl">ยอดค้างชำระ</span><div id="cdBal"></div></div>
+ <div class="cdtop"><div><span class="hint" id="cdLbl">ยอดค้างชำระ</span><div id="cdBal"></div></div><button class="btn" id="cdStm" type="button" hidden>รวม</button></div>
  <div class="cdpay" id="cdPayBox">
   <label for="cdAmt">รับชำระเงิน (บาท)</label>
   <div class="row"><input type="number" id="cdAmt" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงินที่ลูกค้าจ่าย"><button class="btn" id="cdAll" type="button">ทั้งหมด</button></div>
   <button class="btn pri" id="cdPay" type="button">บันทึกรับชำระ</button>
  </div>
- <button class="btn" id="cdStm" type="button" hidden>รวม</button>
  <h4 style="margin:4px 0">ประวัติ</h4>
  <div id="cdList"></div>
  <div class="acts"><button class="btn" id="cdRen" type="button">แก้ชื่อ</button><button class="btn" id="cdDel" type="button">ลบลูกค้า</button><button class="btn pri" id="cdClose" type="button">ปิด</button></div>
