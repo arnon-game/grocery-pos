@@ -360,7 +360,14 @@ body:not(.hascredit) [data-cr]{display:none!important}
 #credit .clist button{min-height:60px;font-size:18px}
 #cdBal{font-size:34px;font-weight:700;line-height:1.1}
 #cdBal.owe{color:#c62828}#cdBal.ok{color:#2e7d32}
-#cdlg,#ndlg{width:min(560px,96vw)}
+#cdlg,#ndlg,#stdlg{width:min(560px,96vw)}
+#stdlg .sc{padding:20px;display:grid;gap:10px}
+.stm{background:#fff;color:#111;border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.stm h3{margin:0;font-size:20px;text-align:center}.stm .sub{text-align:center;color:#555;font-size:15px;margin:2px 0 10px}
+.stm .sb{border-top:1px dashed #bbb;padding:8px 0}.stm .sb>b{display:flex;justify-content:space-between;font-size:15px;color:#333}
+.stm .ln{display:flex;justify-content:space-between;gap:10px;font-size:17px;padding:2px 0}.stm .ln span:last-child{white-space:nowrap}
+.stm .nt{font-size:14px;color:#777}
+.stm .tt{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #111;margin-top:6px;padding-top:10px;font-size:20px;font-weight:700}.stm .tt span:last-child{font-size:28px;color:#c62828}
 #cdList{display:grid;gap:8px;max-height:36vh;overflow:auto}
 .cdpay{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--soft)}
 .cdpay .row{display:flex;gap:8px}.cdpay input{flex:1;min-width:0}
@@ -566,9 +573,16 @@ body:not(.hascredit) [data-cr]{display:none!important}
   <div class="row"><input type="number" id="cdAmt" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงินที่ลูกค้าจ่าย"><button class="btn" id="cdAll" type="button">ทั้งหมด</button></div>
   <button class="btn pri" id="cdPay" type="button">บันทึกรับชำระ</button>
  </div>
+ <button class="btn" id="cdStm" type="button" hidden>📋 ดูรายการค้างชำระทั้งหมด (แคปส่งลูกค้า)</button>
  <h4 style="margin:4px 0">ประวัติ</h4>
  <div id="cdList"></div>
  <div class="acts"><button class="btn" id="cdRen" type="button">แก้ชื่อ</button><button class="btn" id="cdDel" type="button">ลบลูกค้า</button><button class="btn pri" id="cdClose" type="button">ปิด</button></div>
+</div></dialog>
+
+<dialog id="stdlg"><div class="sc">
+ <div class="stm" id="stmBox"></div>
+ <p class="hint" style="text-align:center">แคปหน้าจอส่วนด้านบนส่งให้ลูกค้าได้เลย</p>
+ <div class="acts"><button class="btn pri" id="sClose" type="button">ปิด</button></div>
 </div></dialog>
 
 <dialog id="ndlg"><form id="nf" method="dialog">
@@ -3380,11 +3394,24 @@ function openCust(id){cdId=id;$('#cdAmt').value='';if(!cdlg.open)cdlg.showModal(
 function renderCust(){const e=ledger()[cdId];if(!e){if(cdlg.open)cdlg.close();return}
  $('#cdName').textContent=e.name;const b=$('#cdBal');b.textContent=fmt(Math.abs(e.bal));b.className=e.bal>0.004?'owe':'ok';
  $('#cdLbl').textContent=e.bal>0.004?'ยอดค้างชำระ':e.bal<-0.004?'ลูกค้าจ่ายเกินอยู่':'ไม่มียอดค้าง';
- $('#cdPayBox').hidden=!(e.bal>0.004);$('#cdDel').hidden=Math.abs(e.bal)>=.005;
+ $('#cdPayBox').hidden=!(e.bal>0.004);$('#cdStm').hidden=!(e.bal>0.004);$('#cdDel').hidden=Math.abs(e.bal)>=.005;
  $('#cdList').innerHTML=e.rows.map(s=>{const d=new Date(s.t),tm=d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
   return s.mode==='repay'?`<div class="bill"><header><b>${tm} · <span style="color:#2e7d32">รับชำระ ${fmt(s.amount)}</span></b><span><button class="btn sm" data-cv="${esc(s._id)}" data-day="${esc(s._day)}">ยกเลิก</button></span></header></div>`
    :`<div class="bill"><header><b>${tm} · ขายเชื่อ ${fmt(s.total)}</b><span><button class="btn sm" data-cv="${esc(s._id)}" data-day="${esc(s._day)}">ยกเลิกบิล</button></span></header><p>${(s.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</p></div>`}).join('')||'<p class="empty">ยังไม่มีรายการ</p>'}
 $('#cdClose').onclick=()=>cdlg.close();
+// unpaid bills: payments are applied to the oldest credit bills first
+function unpaidBills(e){let pay=e.rows.filter(s=>s.mode==='repay').reduce((a,s)=>a+(+s.amount||0),0),out=[];
+ for(const s of e.rows.filter(s=>s.mode!=='repay').sort((a,b)=>a.t-b.t)){const tot=+s.total||0,cov=Math.min(pay,tot);pay-=cov;const rem=r2(tot-cov);if(rem>0.004)out.push({s,rem,part:cov>0.004})}
+ return out}
+const stdlg=$('#stdlg');
+function renderStm(){const e=ledger()[cdId];if(!e||e.bal<=0.004){if(stdlg.open)stdlg.close();return}
+ const dt=d=>new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+ $('#stmBox').innerHTML=`<h3>${esc(shop.name||'ร้านชำ')}</h3><div class="sub">รายการค้างชำระ · ${esc(e.name)}<br>ณ วันที่ ${dt(Date.now())}</div>`
+  +unpaidBills(e).map(({s,rem,part})=>`<div class="sb"><b><span>${dt(s.t)}</span>${part?`<span>ค้างเหลือ ${fmt(rem)} จากบิล ${fmt(s.total)}</span>`:`<span>${fmt(s.total)}</span>`}</b>`
+   +(s.items||[]).map(i=>`<div class="ln"><span>${esc(i.name)} × ${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')
+   +(s.disc>0?`<div class="ln nt"><span>ส่วนลด</span><span>-${fmt(s.disc)}</span></div>`:'')+`</div>`).join('')
+  +`<div class="tt"><span>ยอดค้างชำระรวม</span><span>${fmt(e.bal)}</span></div>`}
+$('#cdStm').onclick=()=>{renderStm();stdlg.showModal()};$('#sClose').onclick=()=>stdlg.close();
 $('#cdAll').onclick=()=>{const e=ledger()[cdId];if(e&&e.bal>0)$('#cdAmt').value=e.bal};
 $('#cdPay').onclick=async()=>{const e=ledger()[cdId];if(!e||busy)return;const amt=r2(num($('#cdAmt').value));
  if(!(amt>0)){toast('ใส่จำนวนเงินที่รับชำระ');return}
